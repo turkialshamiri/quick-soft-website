@@ -314,6 +314,41 @@ button {
   }
 }
 
+/* Shared Footer Architectural Helpers */
+.qs-footer-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--grid-dot-dark) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.qs-footer-card {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-lg);
+}
+
+.qs-footer-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 27, 30, 0.62);
+  border: 1px solid rgba(212, 136, 42, 0.36);
+  color: #FFFFFF;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+
+  &:hover {
+    border-color: var(--brand-accent);
+    background: rgba(212, 136, 42, 0.16);
+  }
+}
+
 /* Utility Helpers */
 .ltr-text {
   direction: ltr;

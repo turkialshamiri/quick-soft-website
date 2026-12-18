@@ -169,10 +169,13 @@ export interface TranslationDictionary {
     resetButton: string;
   };
   footer: {
+    directTitle: string;
+    startCta: string;
     navHeading: string;
     servicesHeading: string;
     productsHeading: string;
-    contactHeading: string;
+    philosophyLabel: string;
+    backToTop: string;
     copyright: string;
   };
 }

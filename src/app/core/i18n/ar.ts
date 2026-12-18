@@ -459,10 +459,13 @@ export const AR_TRANSLATIONS: TranslationDictionary = {
     resetButton: 'طلب جديد',
   },
   footer: {
+    directTitle: 'تواصل مباشر مع فريق كويك سوفت',
+    startCta: 'ابدأ مشروعك الآن',
     navHeading: 'روابط سريعة',
-    servicesHeading: 'الخدمات',
-    productsHeading: 'المنتجات',
-    contactHeading: 'التواصل',
+    servicesHeading: 'خدماتنا',
+    productsHeading: 'منتجاتنا',
+    philosophyLabel: 'فلسفة كويك سوفت',
+    backToTop: 'العودة للأعلى',
     copyright: 'Quick Soft | كويك سوفت. جميع الحقوق محفوظة.',
   },
 };

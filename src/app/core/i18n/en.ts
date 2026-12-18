@@ -459,10 +459,13 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     resetButton: 'New Inquiry',
   },
   footer: {
+    directTitle: 'Direct Contact with Quick Soft',
+    startCta: 'Start Your Project',
     navHeading: 'Navigation',
     servicesHeading: 'Services',
     productsHeading: 'Products',
-    contactHeading: 'Contact',
+    philosophyLabel: 'Quick Soft Philosophy',
+    backToTop: 'Back to Top',
     copyright: 'Quick Soft | كويك سوفت. All rights reserved.',
   },
 };
