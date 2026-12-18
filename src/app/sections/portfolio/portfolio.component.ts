@@ -202,8 +202,16 @@ type FilterId = 'all' | 'healthcare' | 'education' | 'finance' | 'travel';
       .work-card--wide { grid-column: span 2; }
     }
     @media (max-width: 600px) {
-      .gallery-grid { grid-template-columns: 1fr; }
-      .work-card--wide { grid-column: span 1; }
+      .work-header { gap: 1rem; margin-bottom: 1.25rem; }
+      .filter-bar { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .filter-btn { flex-shrink: 0; padding: 0.44rem 0.85rem; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .work-card--wide { grid-column: span 2; }
+      .work-media { height: 165px; padding: 0.5rem 0.5rem 0; }
+      .work-media--tall { height: 185px; }
+      .work-meta { padding: 0.75rem 0.8rem; }
+      .work-meta strong { font-size: 0.82rem; line-height: 1.35; }
+      .work-meta span { font-size: 0.72rem; line-height: 1.45; }
     }
   `,
 })

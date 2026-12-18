@@ -266,10 +266,17 @@ import { IconComponent } from '../../shared/components/icon.component';
     }
     .prepared-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
     @media (max-width: 900px) {
-      .contact-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; gap: 1.15rem; }
     }
     @media (max-width: 560px) {
-      .form-row { grid-template-columns: 1fr; }
+      .direct-card, .form-card { padding: 1.2rem 1rem; border-radius: var(--radius-md); }
+      .phone-row { padding: 0.8rem; flex-direction: column; align-items: stretch; gap: 0.65rem; }
+      .phone-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .mini-btn { justify-content: center; padding: 0.55rem 0.6rem; }
+      .form-row { grid-template-columns: 1fr; gap: 0.85rem; }
+      .submit-btn { width: 100%; }
+      .prepared-actions { flex-direction: column; }
+      .prepared-actions .qs-btn { width: 100%; }
     }
   `,
 })

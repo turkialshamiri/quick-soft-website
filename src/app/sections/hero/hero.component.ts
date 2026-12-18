@@ -24,7 +24,7 @@ import { IconComponent } from '../../shared/components/icon.component';
           <h1 class="hero-title">{{ lang.t().hero.headline }}</h1>
           <p class="hero-sub">{{ lang.t().hero.subheadline }}</p>
 
-          <div class="hero-actions">
+          <div class="hero-actions qs-mob-cta-grid">
             <a href="#products" class="qs-btn qs-btn--accent">
               <span>{{ lang.t().hero.primaryCta }}</span>
               <app-icon name="arrow" [size]="17" class="dir-arrow" />
@@ -50,7 +50,7 @@ import { IconComponent } from '../../shared/components/icon.component';
         <div class="hero-stage">
           <div class="stage-frame">
             <div class="stage-top">
-              <div class="stage-tabs" role="tablist" [attr.aria-label]="lang.t().hero.stageLabel">
+              <div class="stage-tabs qs-mob-2col" role="tablist" [attr.aria-label]="lang.t().hero.stageLabel">
                 @for (tab of lang.t().hero.stageTabs; track tab.id) {
                   <button
                     type="button"
@@ -140,8 +140,8 @@ import { IconComponent } from '../../shared/components/icon.component';
     .phone-shell { width: 152px; border-radius: 20px; padding: 5px; background: #0A1619; border: 1.5px solid rgba(255,255,255,.18); box-shadow: 0 16px 32px rgba(0,0,0,.4); overflow: hidden; }
     .phone-shell--offset { margin-top: 1rem; }
     .phone-shell img { width: 100%; height: 240px; object-fit: cover; object-position: top; border-radius: 15px; }
-    @media (max-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .stage-viewport { min-height: 270px; } .browser-img { height: 210px; } }
-    @media (max-width: 480px) { .hero-title { font-size: 2rem; } .phone-shell { width: 132px; } .phone-shell img { height: 210px; } }
+    @media (max-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .stage-viewport { min-height: 240px; } .browser-img { height: 190px; } }
+    @media (max-width: 600px) { .hero { padding-block: 1.75rem 2.2rem; } .hero-eyebrow { margin-bottom: .9rem; font-size: .7rem; padding: .34rem .75rem; } .hero-title { margin-bottom: .8rem; line-height: 1.24; text-wrap: balance; } .hero-sub { font-size: .9rem; margin-bottom: 1.15rem; } .hero-actions { margin-bottom: 1.15rem; } .hero-philosophy { padding-top: .85rem; font-size: .8rem; } .stage-frame, .stage-viewport { padding: .75rem; } .stage-tab { text-align: center; background: rgba(255,255,255,.04); } .stage-viewport { min-height: 0; } .stage-meta { flex-direction: column; align-items: flex-start; gap: .35rem; } .browser-img { height: 175px; } .phone-shell { width: 126px; } .phone-shell img { height: 198px; } }
   `,
 })
 export class HeroComponent {

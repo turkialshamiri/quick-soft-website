@@ -62,6 +62,18 @@
   --dur-slow: 520ms;
 }
 
+@media (max-width: 640px) {
+  :root {
+    --nav-height: 62px;
+    --section-py: 2.65rem;
+    --text-hero: 1.92rem;
+    --text-3xl: 1.52rem;
+    --text-2xl: 1.24rem;
+    --text-lg: 0.96rem;
+    --text-base: 0.92rem;
+  }
+}
+
 html[lang="en"] {
   --font-sans: var(--font-en);
 }

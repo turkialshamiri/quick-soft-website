@@ -96,7 +96,7 @@ import { IconComponent } from '../../shared/components/icon.component';
                   </div>
                 }
 
-                <div class="prod-actions">
+                <div class="prod-actions qs-mob-cta-grid">
                   <button type="button" class="qs-btn qs-btn--primary" (click)="selected.emit(prod)">
                     <span>{{ prod.ctaLabel }}</span>
                     <app-icon name="arrow" [size]="16" class="dir-arrow" />
@@ -151,7 +151,7 @@ import { IconComponent } from '../../shared/components/icon.component';
     .prod-actions { display: flex; flex-wrap: wrap; gap: .72rem; margin-top: auto; }
     :host-context(html[dir="rtl"]) .dir-arrow { transform: scaleX(-1); }
     @media (max-width: 960px) { .product-row { grid-template-columns: 1fr; } .product-row--reverse .product-visual { order: 0; } }
-    @media (max-width: 560px) { .cap-grid { grid-template-columns: 1fr; } .qs-phone-frame { width: 142px; } .qs-phone-frame img { height: 265px; } }
+    @media (max-width: 600px) { .products-stack { gap: 1.25rem; } .product-visual { min-height: 0; padding: 1.15rem .95rem; } .web-stack, .edu-combo { padding-bottom: 1.4rem; } .phone-frame--edu { width: 112px; } .phone-frame--edu img { height: 196px; } .product-copy { padding: 1.15rem 1rem 1.25rem; } .prod-summary { font-size: .84rem; margin-bottom: .9rem; } .cap-grid { grid-template-columns: 1fr; gap: .38rem; margin-bottom: 1rem; } .qs-phone-frame { width: 136px; } .qs-phone-frame img { height: 238px; } }
   `,
 })
 export class ProductsComponent {

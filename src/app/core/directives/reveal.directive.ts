@@ -19,7 +19,8 @@ export class RevealDirective implements OnInit, OnDestroy {
     if (
       typeof window === 'undefined' ||
       !('IntersectionObserver' in window) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.innerWidth <= 768
     ) {
       node.classList.add('is-revealed');
       return;
@@ -34,7 +35,7 @@ export class RevealDirective implements OnInit, OnDestroy {
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 80px 0px' }
     );
 
     this.observer.observe(node);

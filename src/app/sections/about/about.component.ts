@@ -115,10 +115,18 @@ import { IconComponent } from '../../shared/components/icon.component';
       line-height: 1.65;
     }
     @media (max-width: 920px) {
-      .about-layout { grid-template-columns: 1fr; }
+      .about-layout { grid-template-columns: 1fr; gap: 1.5rem; }
     }
-    @media (max-width: 560px) {
-      .pillars-grid { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .about-lead { margin-bottom: 0.85rem; }
+      .about-paragraphs { gap: 0.7rem; margin-bottom: 1.15rem; font-size: 0.88rem; }
+      .philosophy-quote { padding: 0.85rem 1rem; }
+      .philosophy-quote p { font-size: 0.9rem; }
+      .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+      .pillar-card { padding: 1rem 0.9rem; gap: 0.5rem; border-radius: var(--radius-md); }
+      .pillar-icon { width: 36px; height: 36px; border-radius: 10px; }
+      .pillar-card h3 { font-size: 0.88rem; line-height: 1.35; }
+      .pillar-card p { font-size: 0.78rem; line-height: 1.55; }
     }
   `,
 })

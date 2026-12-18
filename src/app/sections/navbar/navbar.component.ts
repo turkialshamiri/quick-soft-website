@@ -270,7 +270,8 @@ const NAV_LINKS: readonly NavLink[] = [
       .control-text { display: none; }
       .brand-logo { height: 32px; }
       .control-btn { padding: 0.42rem 0.6rem; }
-      .control-btn--lang { min-width: 58px; }
+      .control-btn--lang { min-width: 56px; }
+      .theme-dropdown { max-width: calc(100vw - 24px); }
     }
   `,
 })

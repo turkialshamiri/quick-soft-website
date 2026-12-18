@@ -92,8 +92,29 @@ import { IconComponent } from '../../shared/components/icon.component';
     @media (max-width: 1080px) {
       .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 600px) {
-      .services-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .services-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+      .service-card {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 0.85rem;
+        row-gap: 0.25rem;
+        padding: 1rem 1.05rem;
+        border-radius: var(--radius-md);
+      }
+      .service-top {
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.35rem;
+        margin: 0;
+      }
+      .service-icon { width: 40px; height: 40px; border-radius: 10px; }
+      .service-index { font-size: 0.68rem; }
+      .service-card h3 { font-size: 0.93rem; }
+      .service-card p { font-size: 0.81rem; line-height: 1.58; }
     }
   `,
 })
