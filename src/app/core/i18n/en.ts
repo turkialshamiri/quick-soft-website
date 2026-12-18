@@ -404,16 +404,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
       },
     ],
   },
-  founders: {
-    eyebrow: 'Leadership',
-    title: 'Founders of Quick Soft',
-    lead: 'Founded by a dedicated team united around building dependable, thoughtful digital products.',
-    members: [
-      { name: 'Turki Al-Shamiri', initials: 'TS' },
-      { name: 'Abdullah Abdu Ismail', initials: 'AI' },
-      { name: 'Eyad Fahim', initials: 'EF' },
-    ],
-  },
   cta: {
     eyebrow: 'Start a Conversation',
     headline: "Have an Idea? Let's Build Something Great.",

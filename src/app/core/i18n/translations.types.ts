@@ -120,12 +120,6 @@ export interface TranslationDictionary {
     inspectLabel: string;
     items: PortfolioItem[];
   };
-  founders: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    members: { name: string; initials: string }[];
-  };
   cta: {
     eyebrow: string;
     headline: string;

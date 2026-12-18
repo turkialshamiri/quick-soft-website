@@ -404,16 +404,6 @@ export const AR_TRANSLATIONS: TranslationDictionary = {
       },
     ],
   },
-  founders: {
-    eyebrow: 'المؤسسون',
-    title: 'مؤسسو كويك سوفت',
-    lead: 'تأسست كويك سوفت على يد فريق يجمع بين الشغف بالتقنية والالتزام ببناء حلول رقمية موثوقة.',
-    members: [
-      { name: 'تركي الشميري', initials: 'تش' },
-      { name: 'عبدالله عبده إسماعيل', initials: 'عإ' },
-      { name: 'إياد فهيم', initials: 'إف' },
-    ],
-  },
   cta: {
     eyebrow: 'ابدأ مشروعك',
     headline: 'لديك فكرة؟ دعنا نحولها إلى واقع.',

@@ -8,7 +8,6 @@ import { AboutComponent } from './sections/about/about.component';
 import { ServicesComponent } from './sections/services/services.component';
 import { ProductsComponent } from './sections/products/products.component';
 import { PortfolioComponent } from './sections/portfolio/portfolio.component';
-import { FoundersComponent } from './sections/founders/founders.component';
 import { CtaComponent } from './sections/cta/cta.component';
 import { ContactComponent } from './sections/contact/contact.component';
 import { FooterComponent } from './sections/footer/footer.component';
@@ -23,7 +22,6 @@ import { ProductModalComponent } from './shared/components/product-modal.compone
     ServicesComponent,
     ProductsComponent,
     PortfolioComponent,
-    FoundersComponent,
     CtaComponent,
     ContactComponent,
     FooterComponent,
