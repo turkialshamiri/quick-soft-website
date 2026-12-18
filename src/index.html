@@ -1,11 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-theme="signature">
 <head>
   <meta charset="utf-8">
-  <title>QuickSoftWebsite</title>
+  <title>Quick Soft | كويك سوفت — حلول برمجية ذكية تدفع أعمالك نحو المستقبل</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Quick Soft (كويك سوفت) — شركة تطوير برمجيات متخصصة في بناء الأنظمة المؤسسية، تطبيقات الجوال، المواقع الإلكترونية، والحلول الرقمية الذكية." />
+  <meta name="theme-color" content="#132A2E" />
+  <meta property="og:title" content="Quick Soft | كويك سوفت — Build. Innovate. Grow." />
+  <meta property="og:description" content="نحوّل الأفكار إلى حلول رقمية تصنع الفرق. أنظمة مؤسسية، تطبيقات جوال، ومواقع احترافية." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Quick Soft | كويك سوفت" />
+  <link rel="icon" type="image/svg+xml" href="assets/brand/quick-soft-favicon.svg">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('qs_theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+        var l = localStorage.getItem('qs_lang');
+        if (l === 'en' || l === 'ar') {
+          document.documentElement.lang = l;
+          document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

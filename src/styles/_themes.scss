@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Quick Soft | كويك سوفت — Six Cohesive Brand Themes
+   Default: Quick Soft Signature (Deep Pine #132A2E + Burnished Copper #D4882A)
+   ========================================================================== */
+
+/* 1. Quick Soft Signature (Default Official Brand Theme) */
+:root,
+[data-theme="signature"] {
+  --bg-page: #FFFFFF;
+  --bg-surface: #F6F8F7;
+  --bg-surface-alt: #EDF2F1;
+  --bg-card: #FFFFFF;
+  --bg-nav: rgba(255, 255, 255, 0.86);
+  --bg-hero: radial-gradient(circle at 18% 18%, #1C3E44 0%, #132A2E 58%, #0B1B1E 100%);
+  --bg-dark-band: radial-gradient(circle at 22% 25%, #1A3B41 0%, #132A2E 62%, #0B1B1E 100%);
+  --bg-footer: #0B1B1E;
+
+  --text-primary: #132A2E;
+  --text-secondary: #435A5E;
+  --text-muted: #5C7276;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #C9D8D7;
+
+  --brand-primary: #132A2E;
+  --brand-primary-hover: #1C3E44;
+  --brand-accent: #D4882A;
+  --brand-accent-hover: #BC731A;
+  --brand-accent-soft: rgba(212, 136, 42, 0.12);
+  --brand-accent-border: rgba(212, 136, 42, 0.36);
+
+  --border-subtle: #DFE7E6;
+  --border-strong: #C4D2D0;
+  --border-on-dark: rgba(255, 255, 255, 0.12);
+
+  --shadow-sm: 0 2px 10px rgba(19, 42, 46, 0.04);
+  --shadow-md: 0 12px 32px rgba(19, 42, 46, 0.08);
+  --shadow-lg: 0 24px 56px rgba(11, 27, 30, 0.14);
+  --grid-dot: rgba(19, 42, 46, 0.065);
+  --grid-dot-dark: rgba(255, 255, 255, 0.055);
+}
+
+/* 2. Midnight Pine (Sleek Dark Architectural Studio) */
+[data-theme="obsidian"] {
+  --bg-page: #0B1B1E;
+  --bg-surface: #102428;
+  --bg-surface-alt: #163035;
+  --bg-card: #132A2E;
+  --bg-nav: rgba(11, 27, 30, 0.86);
+  --bg-hero: radial-gradient(circle at 20% 20%, #19383E 0%, #0E2226 56%, #071316 100%);
+  --bg-dark-band: radial-gradient(circle at 24% 25%, #1D4148 0%, #132A2E 60%, #0A181B 100%);
+  --bg-footer: #071316;
+
+  --text-primary: #F4F8F7;
+  --text-secondary: #C5D4D3;
+  --text-muted: #93ABAA;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #C5D4D3;
+
+  --brand-primary: #FFFFFF;
+  --brand-primary-hover: #E8F0EF;
+  --brand-accent: #D4882A;
+  --brand-accent-hover: #E39A3F;
+  --brand-accent-soft: rgba(212, 136, 42, 0.16);
+  --brand-accent-border: rgba(212, 136, 42, 0.42);
+
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --border-on-dark: rgba(255, 255, 255, 0.12);
+
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.48);
+  --grid-dot: rgba(255, 255, 255, 0.05);
+  --grid-dot-dark: rgba(255, 255, 255, 0.055);
+}
+
+/* 3. Warm Alabaster (Editorial Sandstone & Copper) */
+[data-theme="sandstone"] {
+  --bg-page: #FBF8F3;
+  --bg-surface: #F3ECE2;
+  --bg-surface-alt: #EAE0D2;
+  --bg-card: #FFFFFF;
+  --bg-nav: rgba(251, 248, 243, 0.88);
+  --bg-hero: radial-gradient(circle at 22% 20%, #1F3C3D 0%, #132A2E 60%, #0D1E21 100%);
+  --bg-dark-band: radial-gradient(circle at 25% 24%, #213F40 0%, #132A2E 62%, #0C1C1F 100%);
+  --bg-footer: #102428;
+
+  --text-primary: #132A2E;
+  --text-secondary: #485B5B;
+  --text-muted: #667574;
+  --text-on-dark: #FBF8F3;
+  --text-on-dark-muted: #D8D4CC;
+
+  --brand-primary: #132A2E;
+  --brand-primary-hover: #1E3E43;
+  --brand-accent: #C77A1E;
+  --brand-accent-hover: #AD6714;
+  --brand-accent-soft: rgba(199, 122, 30, 0.13);
+  --brand-accent-border: rgba(199, 122, 30, 0.38);
+
+  --border-subtle: #E5DCD0;
+  --border-strong: #CFC3B2;
+  --border-on-dark: rgba(251, 248, 243, 0.14);
+
+  --shadow-sm: 0 2px 10px rgba(19, 42, 46, 0.05);
+  --shadow-md: 0 12px 32px rgba(19, 42, 46, 0.09);
+  --shadow-lg: 0 24px 56px rgba(19, 42, 46, 0.14);
+  --grid-dot: rgba(19, 42, 46, 0.06);
+  --grid-dot-dark: rgba(251, 248, 243, 0.055);
+}
+
+/* 4. Alpine Mist (Cool Mineral Engineering) */
+[data-theme="slate"] {
+  --bg-page: #F2F6F6;
+  --bg-surface: #E7EFEF;
+  --bg-surface-alt: #DBE6E6;
+  --bg-card: #FFFFFF;
+  --bg-nav: rgba(242, 246, 246, 0.88);
+  --bg-hero: radial-gradient(circle at 20% 18%, #1B3D43 0%, #10272B 58%, #09181B 100%);
+  --bg-dark-band: radial-gradient(circle at 25% 25%, #1B3D43 0%, #11282C 62%, #09181B 100%);
+  --bg-footer: #0A1A1D;
+
+  --text-primary: #0F2428;
+  --text-secondary: #3D5559;
+  --text-muted: #587074;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #C4D6D7;
+
+  --brand-primary: #0F2428;
+  --brand-primary-hover: #1A3A40;
+  --brand-accent: #D4882A;
+  --brand-accent-hover: #BA7219;
+  --brand-accent-soft: rgba(212, 136, 42, 0.13);
+  --brand-accent-border: rgba(212, 136, 42, 0.36);
+
+  --border-subtle: #D1DFDF;
+  --border-strong: #B4C8C8;
+  --border-on-dark: rgba(255, 255, 255, 0.13);
+
+  --shadow-sm: 0 2px 10px rgba(15, 36, 40, 0.05);
+  --shadow-md: 0 12px 30px rgba(15, 36, 40, 0.09);
+  --shadow-lg: 0 24px 54px rgba(15, 36, 40, 0.15);
+  --grid-dot: rgba(15, 36, 40, 0.07);
+  --grid-dot-dark: rgba(255, 255, 255, 0.055);
+}
+
+/* 5. Deep Summit (Rich Elevated Pine Dark) */
+[data-theme="forest"] {
+  --bg-page: #11262A;
+  --bg-surface: #163136;
+  --bg-surface-alt: #1C3C42;
+  --bg-card: #18353B;
+  --bg-nav: rgba(17, 38, 42, 0.88);
+  --bg-hero: radial-gradient(circle at 22% 20%, #224B52 0%, #132A2E 58%, #0C1E21 100%);
+  --bg-dark-band: radial-gradient(circle at 24% 24%, #244F57 0%, #153035 60%, #0D2023 100%);
+  --bg-footer: #0B1B1E;
+
+  --text-primary: #F7F5F0;
+  --text-secondary: #D3DFDD;
+  --text-muted: #A2B9B7;
+  --text-on-dark: #F7F5F0;
+  --text-on-dark-muted: #D0DCDA;
+
+  --brand-primary: #F7F5F0;
+  --brand-primary-hover: #FFFFFF;
+  --brand-accent: #E2983A;
+  --brand-accent-hover: #EDA84E;
+  --brand-accent-soft: rgba(226, 152, 58, 0.18);
+  --brand-accent-border: rgba(226, 152, 58, 0.45);
+
+  --border-subtle: rgba(247, 245, 240, 0.11);
+  --border-strong: rgba(247, 245, 240, 0.22);
+  --border-on-dark: rgba(247, 245, 240, 0.14);
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34);
+  --shadow-lg: 0 26px 60px rgba(0, 0, 0, 0.44);
+  --grid-dot: rgba(247, 245, 240, 0.055);
+  --grid-dot-dark: rgba(247, 245, 240, 0.06);
+}
+
+/* 6. Executive Ink (High-Contrast Minimalist Architectural) */
+[data-theme="monochrome"] {
+  --bg-page: #FFFFFF;
+  --bg-surface: #F4F5F5;
+  --bg-surface-alt: #EAECEC;
+  --bg-card: #FFFFFF;
+  --bg-nav: rgba(255, 255, 255, 0.92);
+  --bg-hero: linear-gradient(155deg, #132A2E 0%, #0A1719 100%);
+  --bg-dark-band: linear-gradient(155deg, #132A2E 0%, #0A1719 100%);
+  --bg-footer: #091416;
+
+  --text-primary: #0D1D20;
+  --text-secondary: #39484B;
+  --text-muted: #566669;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #CFD8D8;
+
+  --brand-primary: #0D1D20;
+  --brand-primary-hover: #1B3439;
+  --brand-accent: #9C6B29;
+  --brand-accent-hover: #81561D;
+  --brand-accent-soft: rgba(156, 107, 41, 0.10);
+  --brand-accent-border: rgba(156, 107, 41, 0.34);
+
+  --border-subtle: #DCDEDE;
+  --border-strong: #B8BEBE;
+  --border-on-dark: rgba(255, 255, 255, 0.15);
+
+  --shadow-sm: 0 1px 4px rgba(13, 29, 32, 0.06);
+  --shadow-md: 0 8px 24px rgba(13, 29, 32, 0.08);
+  --shadow-lg: 0 20px 44px rgba(13, 29, 32, 0.13);
+  --grid-dot: rgba(13, 29, 32, 0.06);
+  --grid-dot-dark: rgba(255, 255, 255, 0.05);
+}
