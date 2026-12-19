@@ -55,6 +55,8 @@ import { ContactService, SocialChannel } from '../../core/services/contact.servi
                 <a
                   [href]="s.href"
                   class="fs-pill"
+                  [attr.target]="s.href !== '#' ? '_blank' : null"
+                  [attr.rel]="s.href !== '#' ? 'noopener noreferrer' : null"
                   [attr.aria-label]="lang.isRtl() ? s.labelAr : s.labelEn"
                   (click)="onSocialClick($event, s)"
                 >

@@ -67,14 +67,14 @@ import { IconComponent } from '../../shared/components/icon.component';
                 <p>{{ lang.t().contact.validationSuccessBody }}</p>
                 <pre class="summary-pre">{{ result.formattedSummary }}</pre>
                 <div class="prepared-actions">
-                  <button type="button" class="qs-btn qs-btn--accent" (click)="copySummary(result.formattedSummary)">
-                    <app-icon [name]="copiedSummary() ? 'check' : 'copy'" [size]="16" />
-                    <span>{{ copiedSummary() ? lang.t().contact.copiedLabel : lang.t().contact.copySummaryButton }}</span>
-                  </button>
-                  <a [href]="result.whatsappUrl" target="_blank" rel="noopener noreferrer" class="qs-btn qs-btn--primary">
+                  <a [href]="result.whatsappUrl" target="_blank" rel="noopener noreferrer" class="qs-btn qs-btn--accent">
                     <app-icon name="message" [size]="16" />
                     <span>{{ lang.t().contact.whatsappAction }}</span>
                   </a>
+                  <button type="button" class="qs-btn qs-btn--primary" (click)="copySummary(result.formattedSummary)">
+                    <app-icon [name]="copiedSummary() ? 'check' : 'copy'" [size]="16" />
+                    <span>{{ copiedSummary() ? lang.t().contact.copiedLabel : lang.t().contact.copySummaryButton }}</span>
+                  </button>
                   <button type="button" class="qs-btn qs-btn--outline" (click)="resetForm()">
                     {{ lang.t().contact.resetButton }}
                   </button>
@@ -312,7 +312,7 @@ export class ContactComponent {
     const text = this.lang.isRtl()
       ? 'مرحباً فريق كويك سوفت، أرغب في الاستفسار عن بناء حل برمجي.'
       : 'Hello Quick Soft team, I would like to discuss a software project.';
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return this.contactService.buildWhatsappUrl(text);
   }
 
   isInvalid(controlName: 'name' | 'phone' | 'message'): boolean {
@@ -320,20 +320,18 @@ export class ContactComponent {
     return ctrl.invalid && (ctrl.dirty || ctrl.touched);
   }
 
-  async onSubmit(): Promise<void> {
+  onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.submitting.set(true);
-    try {
-      const result = await this.contactService.submitInquiry(
-        this.form.getRawValue(),
-        this.lang.lang()
-      );
-      this.preparedResult.set(result);
-    } finally {
-      this.submitting.set(false);
+    const result = this.contactService.prepareInquiry(
+      this.form.getRawValue(),
+      this.lang.lang()
+    );
+    this.preparedResult.set(result);
+    if (typeof window !== 'undefined') {
+      window.open(result.whatsappUrl, '_blank', 'noopener,noreferrer');
     }
   }
 
