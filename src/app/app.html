@@ -5,7 +5,7 @@
 <main id="main-content">
   <app-hero />
   <app-about />
-  <app-services />
+  <app-services (inquire)="onInquire($event)" />
   <app-products (selected)="activeProduct.set($event)" (inquire)="onInquire($event)" />
   <app-portfolio />
   <app-cta />

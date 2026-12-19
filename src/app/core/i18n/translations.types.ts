@@ -23,11 +23,17 @@ export interface LocalizedText {
   en: string;
 }
 
+export type ServiceCategory = 'all' | 'build' | 'systems' | 'experience';
+
 export interface ServiceItem {
   id: string;
+  category: Exclude<ServiceCategory, 'all'>;
   icon: string;
+  tag: string;
   title: string;
   description: string;
+  deliverables: string[];
+  outcomeLabel: string;
 }
 
 export interface ProductSpec {
@@ -101,6 +107,13 @@ export interface TranslationDictionary {
     eyebrow: string;
     title: string;
     lead: string;
+    blueprintBadge: string;
+    deliverablesHeading: string;
+    requestCta: string;
+    prevLabel: string;
+    nextLabel: string;
+    categories: { id: ServiceCategory; label: string }[];
+    lifecycle: { step: string; title: string; detail: string }[];
     items: ServiceItem[];
   };
   products: {
