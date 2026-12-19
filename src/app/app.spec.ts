@@ -6,6 +6,7 @@ import { ThemeService } from './core/services/theme.service';
 describe('Quick Soft Corporate Website', () => {
   beforeEach(async () => {
     localStorage.clear();
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();
@@ -39,5 +40,47 @@ describe('Quick Soft Corporate Website', () => {
     theme.setTheme('obsidian');
     expect(theme.activeThemeId()).toBe('obsidian');
     expect(theme.isDark()).toBe(true);
+  });
+
+  it('should display the splash screen only once per session while rendering homepage behind it', () => {
+    const first = TestBed.createComponent(App);
+    first.detectChanges();
+    const firstEl = first.nativeElement as HTMLElement;
+    expect(firstEl.querySelector('.qs-splash')).toBeTruthy();
+    expect(firstEl.querySelector('h1')).toBeTruthy();
+    expect(sessionStorage.getItem('qs_splash_seen')).toBe('1');
+    first.destroy();
+
+    const second = TestBed.createComponent(App);
+    second.detectChanges();
+    const secondEl = second.nativeElement as HTMLElement;
+    expect(secondEl.querySelector('.qs-splash')).toBeNull();
+    second.destroy();
+  });
+
+  it('should skip the splash screen when prefers-reduced-motion is enabled', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) =>
+      ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as MediaQueryList) as typeof window.matchMedia;
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.qs-splash')).toBeNull();
+      expect(el.querySelector('h1')).toBeTruthy();
+      fixture.destroy();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

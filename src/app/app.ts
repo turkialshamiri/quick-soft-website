@@ -11,6 +11,7 @@ import { CtaComponent } from './sections/cta/cta.component';
 import { ContactComponent } from './sections/contact/contact.component';
 import { FooterComponent } from './sections/footer/footer.component';
 import { ProductModalComponent } from './shared/components/product-modal.component';
+import { SplashScreenComponent } from './shared/components/splash-screen.component';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +25,7 @@ import { ProductModalComponent } from './shared/components/product-modal.compone
     ContactComponent,
     FooterComponent,
     ProductModalComponent,
+    SplashScreenComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
