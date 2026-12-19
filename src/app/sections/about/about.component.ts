@@ -9,34 +9,38 @@ import { IconComponent } from '../../shared/components/icon.component';
   imports: [RevealDirective, IconComponent],
   template: `
     <section id="about" class="qs-section">
-      <div class="qs-container about-layout">
-        <div class="about-story" appReveal>
+      <div class="qs-container">
+        <div class="qs-section-head" appReveal>
           <span class="qs-eyebrow">{{ lang.t().about.eyebrow }}</span>
           <h2 class="qs-heading">{{ lang.t().about.title }}</h2>
-          <p class="qs-lead about-lead">{{ lang.t().about.lead }}</p>
-
-          <div class="about-paragraphs">
-            @for (p of lang.t().about.paragraphs; track $index) {
-              <p>{{ p }}</p>
-            }
-          </div>
-
-          <div class="philosophy-quote">
-            <span class="quote-bar" aria-hidden="true"></span>
-            <p>{{ lang.t().brand.philosophy }}</p>
-          </div>
+          <p class="qs-lead">{{ lang.t().about.lead }}</p>
         </div>
 
-        <div class="pillars-grid">
-          @for (pillar of lang.t().about.pillars; track $index; let i = $index) {
-            <article class="qs-card pillar-card" appReveal [revealDelay]="i * 70">
-              <div class="pillar-icon">
-                <app-icon [name]="pillar.icon" [size]="22" />
-              </div>
-              <h3>{{ pillar.title }}</h3>
-              <p>{{ pillar.text }}</p>
-            </article>
-          }
+        <div class="about-layout">
+          <div class="about-story" appReveal>
+            <div class="about-paragraphs">
+              @for (p of lang.t().about.paragraphs; track $index) {
+                <p>{{ p }}</p>
+              }
+            </div>
+
+            <div class="philosophy-quote">
+              <span class="quote-bar" aria-hidden="true"></span>
+              <p>{{ lang.t().brand.philosophy }}</p>
+            </div>
+          </div>
+
+          <div class="pillars-grid">
+            @for (pillar of lang.t().about.pillars; track $index; let i = $index) {
+              <article class="qs-card pillar-card" appReveal [revealDelay]="i * 70">
+                <div class="pillar-icon">
+                  <app-icon [name]="pillar.icon" [size]="22" />
+                </div>
+                <h3>{{ pillar.title }}</h3>
+                <p>{{ pillar.text }}</p>
+              </article>
+            }
+          </div>
         </div>
       </div>
     </section>

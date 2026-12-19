@@ -38,10 +38,10 @@ import { IconComponent } from '../../shared/components/icon.component';
       border: 1px solid var(--brand-accent-border);
       padding: clamp(2.25rem, 5vw, 3.75rem);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 1.75rem;
+      text-align: center;
+      gap: 1.5rem;
       box-shadow: var(--shadow-lg);
     }
     .cta-dots {
@@ -51,7 +51,7 @@ import { IconComponent } from '../../shared/components/icon.component';
       background-size: 24px 24px;
       pointer-events: none;
     }
-    .cta-content { position: relative; z-index: 2; max-width: 640px; }
+    .cta-content { position: relative; z-index: 2; max-width: 680px; margin-inline: auto; }
     .cta-eyebrow {
       display: inline-block;
       font-size: var(--text-xs);

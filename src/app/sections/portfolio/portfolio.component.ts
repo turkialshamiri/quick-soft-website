@@ -80,14 +80,19 @@ type FilterId = 'all' | 'healthcare' | 'education' | 'finance' | 'travel';
   styles: `
     .work-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1.5rem;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.35rem;
       margin-bottom: 2.25rem;
     }
-    .work-header > div:first-child { max-width: 580px; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .work-header > div:first-child {
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
     .filter-btn {
       padding: 0.5rem 0.95rem;
       border-radius: var(--radius-pill);
@@ -203,7 +208,7 @@ type FilterId = 'all' | 'healthcare' | 'education' | 'finance' | 'travel';
     }
     @media (max-width: 600px) {
       .work-header { gap: 1rem; margin-bottom: 1.25rem; }
-      .filter-bar { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .filter-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
       .filter-btn { flex-shrink: 0; padding: 0.44rem 0.85rem; }
       .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
       .work-card--wide { grid-column: span 2; }
