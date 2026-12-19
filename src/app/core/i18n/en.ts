@@ -42,7 +42,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   },
   services: {
     eyebrow: 'Engineering Capabilities',
-    title: 'Focused engineering services across the full digital lifecycle.',
+    title: 'End-to-end engineering behind every successful product.',
     lead: 'Select any discipline to inspect its live architectural blueprint and practical deliverables — from discovery to scalable launch.',
     blueprintBadge: 'Live Blueprint',
     deliverablesHeading: 'Key Deliverables',
@@ -186,7 +186,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   },
   products: {
     eyebrow: 'Products & Solutions',
-    title: 'Real software products engineered for real-world operations.',
+    title: 'Software solutions that master every detail of your business.',
     lead: 'Switch between Quick Soft flagship products and explore their live screens interactively across healthcare, education, finance, and travel.',
     capabilitiesHeading: 'Core Capabilities',
     closeModal: 'Close preview',
@@ -397,9 +397,9 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     button: 'Contact Quick Soft',
   },
   contact: {
-    eyebrow: 'Get in Touch',
-    title: 'Let’s discuss your next digital product.',
-    lead: 'Reach out directly via phone or prepare your project inquiry below.',
+    eyebrow: 'Contact Us',
+    title: 'Your next project starts with a conversation.',
+    lead: 'Tell us what you are planning, and we will work with you to map the ideal technical path to bring it to life.',
     directHeading: 'Direct Contact Numbers',
     directNote: 'Available for direct calls and project inquiries.',
     callAction: 'Call',
