@@ -6,7 +6,6 @@ import { NavbarComponent } from './sections/navbar/navbar.component';
 import { HeroComponent } from './sections/hero/hero.component';
 import { ServicesComponent } from './sections/services/services.component';
 import { ProductsComponent } from './sections/products/products.component';
-import { PortfolioComponent } from './sections/portfolio/portfolio.component';
 import { CtaComponent } from './sections/cta/cta.component';
 import { ContactComponent } from './sections/contact/contact.component';
 import { FooterComponent } from './sections/footer/footer.component';
@@ -20,7 +19,6 @@ import { SplashScreenComponent } from './shared/components/splash-screen.compone
     HeroComponent,
     ServicesComponent,
     ProductsComponent,
-    PortfolioComponent,
     CtaComponent,
     ContactComponent,
     FooterComponent,

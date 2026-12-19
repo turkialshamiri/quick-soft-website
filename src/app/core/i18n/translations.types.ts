@@ -53,15 +53,6 @@ export interface ProductSpec {
   images: { src: string; alt: string; caption: string; kind: 'web' | 'mobile' }[];
 }
 
-export interface PortfolioItem {
-  id: string;
-  category: 'healthcare' | 'education' | 'finance' | 'travel';
-  title: string;
-  caption: string;
-  src: string;
-  aspect: 'wide' | 'tall';
-}
-
 export interface TranslationDictionary {
   meta: {
     title: string;
@@ -78,7 +69,6 @@ export interface TranslationDictionary {
     home: string;
     services: string;
     products: string;
-    work: string;
     contact: string;
     themeLabel: string;
     langSwitchLabel: string;
@@ -128,14 +118,6 @@ export interface TranslationDictionary {
     travelTrackerTitle: string;
     travelTrackerSteps: string[];
     items: ProductSpec[];
-  };
-  portfolio: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    filters: { id: 'all' | 'healthcare' | 'education' | 'finance' | 'travel'; label: string }[];
-    inspectLabel: string;
-    items: PortfolioItem[];
   };
   cta: {
     eyebrow: string;

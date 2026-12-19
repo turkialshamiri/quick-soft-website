@@ -67,7 +67,6 @@ import { IconComponent } from '../../shared/components/icon.component';
               <li><a href="#home">{{ lang.t().nav.home }}</a></li>
               <li><a href="#services">{{ lang.t().nav.services }}</a></li>
               <li><a href="#products">{{ lang.t().nav.products }}</a></li>
-              <li><a href="#work">{{ lang.t().nav.work }}</a></li>
               <li><a href="#contact">{{ lang.t().nav.contact }}</a></li>
             </ul>
           </div>

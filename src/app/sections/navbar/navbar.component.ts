@@ -16,14 +16,13 @@ import { IconComponent } from '../../shared/components/icon.component';
 
 interface NavLink {
   id: string;
-  key: 'home' | 'services' | 'products' | 'work' | 'contact';
+  key: 'home' | 'services' | 'products' | 'contact';
 }
 
 const NAV_LINKS: readonly NavLink[] = [
   { id: 'home', key: 'home' },
   { id: 'services', key: 'services' },
   { id: 'products', key: 'products' },
-  { id: 'work', key: 'work' },
   { id: 'contact', key: 'contact' },
 ] as const;
 
