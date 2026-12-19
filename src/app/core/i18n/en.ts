@@ -188,10 +188,26 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   products: {
     eyebrow: 'Products & Solutions',
     title: 'Real software products engineered for real-world operations.',
-    lead: 'Explore our flagship digital systems and mobile applications built to solve core operational needs across healthcare, education, finance, and travel.',
+    lead: 'Switch between Quick Soft flagship products and explore their live screens interactively across healthcare, education, finance, and travel.',
     capabilitiesHeading: 'Core Capabilities',
     closeModal: 'Close preview',
     inquireProduct: 'Discuss This Solution',
+    livePreviewLabel: 'Interactive Live Stage',
+    fullscreenLabel: 'Inspect Full Gallery',
+    webViewLabel: 'Admin Dashboard (Web)',
+    mobileViewLabel: 'Mobile App',
+    officeTabLabel: 'Agency Suite',
+    customerAppTabLabel: 'Customer App',
+    voiceTryBtn: 'Try Voice Entry',
+    voiceListening: 'Converting voice to ledger entry...',
+    voiceNextBtn: 'Try another voice command',
+    voiceSamples: [
+      { prompt: '“Record 5,000 cash for Turki Al-Shamiri”', account: 'Turki Al-Shamiri', amount: '5,000', kind: 'Cash Receipt' },
+      { prompt: '“Add 120 USD credit for Horizon Co.”', account: 'Horizon Co.', amount: '120 USD', kind: 'Credit Entry' },
+      { prompt: '“Payment of 25,000 from Ahmed Saleh”', account: 'Ahmed Saleh', amount: '25,000', kind: 'Settlement' },
+    ],
+    travelTrackerTitle: 'Customer Request Tracking Simulation',
+    travelTrackerSteps: ['Request Received', 'Visa Review', 'Booking Confirmed'],
     items: [
       {
         id: 'healthcare',

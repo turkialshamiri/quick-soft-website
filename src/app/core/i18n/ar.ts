@@ -188,10 +188,26 @@ export const AR_TRANSLATIONS: TranslationDictionary = {
   products: {
     eyebrow: 'منتجاتنا وحلولنا',
     title: 'منتجات برمجية حقيقية مبنية لاحتياجات العمل اليومية.',
-    lead: 'تعرّف على أبرز الأنظمة والتطبيقات التي طوّرتها كويك سوفت لقطاعات الرعاية الصحية، التعليم، الإدارة المالية، والسفر والسياحة.',
+    lead: 'تنقّل بين منتجات كويك سوفت وجرّب شاشاتها التفاعلية مباشرة — من الأنظمة الصحية والتعليمية حتى الإدارة المالية والسياحة.',
     capabilitiesHeading: 'أبرز الإمكانيات',
     closeModal: 'إغلاق المعاينة',
     inquireProduct: 'اطلب تفاصيل هذا الحل',
+    livePreviewLabel: 'معاينة تفاعلية حية',
+    fullscreenLabel: 'عرض الشاشات بالكامل',
+    webViewLabel: 'لوحة الإدارة (ويب)',
+    mobileViewLabel: 'تطبيق الجوال',
+    officeTabLabel: 'إدارة المكتب',
+    customerAppTabLabel: 'تطبيق العملاء',
+    voiceTryBtn: 'جرّب الإدخال الصوتي',
+    voiceListening: 'جارٍ تحويل الصوت إلى قيد...',
+    voiceNextBtn: 'جرّب أمراً صوتياً آخر',
+    voiceSamples: [
+      { prompt: '«سجّل 5000 نقداً لتركي الشميري»', account: 'تركي الشميري', amount: '5,000', kind: 'قبض نقدي' },
+      { prompt: '«أضف دين 120 دولار على شركة الأفق»', account: 'شركة الأفق', amount: '120 USD', kind: 'قيد آجل' },
+      { prompt: '«سداد 25000 ريال من حساب أحمد صالح»', account: 'أحمد صالح', amount: '25,000', kind: 'سداد دفعة' },
+    ],
+    travelTrackerTitle: 'محاكاة تتبّع طلب العميل',
+    travelTrackerSteps: ['استلام الطلب', 'مراجعة التأشيرة', 'تأكيد الحجز'],
     items: [
       {
         id: 'healthcare',

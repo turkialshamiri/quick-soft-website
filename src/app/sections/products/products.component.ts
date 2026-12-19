@@ -1,161 +1,516 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, OnDestroy, computed, inject, output, signal } from '@angular/core';
 import { LanguageService } from '../../core/services/language.service';
 import { ProductSpec } from '../../core/i18n/translations.types';
 import { RevealDirective } from '../../core/directives/reveal.directive';
 import { IconComponent } from '../../shared/components/icon.component';
+
+const PRODUCT_ICONS: Record<ProductSpec['id'], string> = {
+  healthcare: 'shield',
+  education: 'layers',
+  zimmah: 'mic',
+  travel: 'globe',
+};
+
+const PRODUCT_SHORT_TITLES: Record<ProductSpec['id'], { ar: string; en: string }> = {
+  healthcare: { ar: 'المستشفيات والمختبرات', en: 'Hospital & Lab ERP' },
+  education: { ar: 'نظام إدارة المدارس', en: 'School Management' },
+  zimmah: { ar: 'ذمّة | Zimmah', en: 'Zimmah Finance App' },
+  travel: { ar: 'السفريات والسياحة', en: 'Travel & Tourism' },
+};
 
 @Component({
   selector: 'app-products',
   standalone: true,
   imports: [RevealDirective, IconComponent],
   template: `
-    <section id="products" class="qs-section">
+    <section id="products" class="qs-section qs-prod-showroom">
       <div class="qs-container">
+        <!-- Centered Section Header -->
         <div class="qs-section-head" appReveal>
           <span class="qs-eyebrow">{{ lang.t().products.eyebrow }}</span>
           <h2 class="qs-heading">{{ lang.t().products.title }}</h2>
           <p class="qs-lead">{{ lang.t().products.lead }}</p>
         </div>
 
-        <div class="products-stack">
-          @for (prod of lang.t().products.items; track prod.id; let i = $index) {
-            <article class="qs-card product-row" [class.product-row--reverse]="i % 2 === 1" appReveal>
-              <!-- Visual Showcase Column -->
-              <div class="product-visual" [class.product-visual--dark]="i % 2 === 1">
-                <div class="visual-dots" aria-hidden="true"></div>
-
-                @if (prod.id === 'healthcare') {
-                  <div class="web-stack">
-                    <div class="qs-win-frame">
-                      <div class="qs-win-bar"><i></i><i></i><i></i></div>
-                      <img [src]="prod.images[0].src" [alt]="prod.images[0].alt" loading="lazy" />
-                    </div>
-                    <div class="qs-win-frame win-frame--float">
-                      <img [src]="prod.images[1].src" [alt]="prod.images[1].alt" loading="lazy" />
-                    </div>
-                  </div>
-                } @else if (prod.id === 'education') {
-                  <div class="edu-combo">
-                    <div class="qs-win-frame win-frame--edu">
-                      <div class="qs-win-bar"><i></i><i></i><i></i></div>
-                      <img [src]="prod.images[0].src" [alt]="prod.images[0].alt" loading="lazy" />
-                    </div>
-                    <div class="qs-phone-frame phone-frame--edu">
-                      <img [src]="prod.images[2].src" [alt]="prod.images[2].alt" loading="lazy" />
-                    </div>
-                  </div>
-                } @else {
-                  <div class="phones-pair">
-                    @for (img of prod.images.slice(0, 2); track img.src; let pIdx = $index) {
-                      <div class="qs-phone-frame" [class.phone-frame--stagger]="pIdx === 1">
-                        <img [src]="img.src" [alt]="img.alt" loading="lazy" />
-                      </div>
-                    }
-                  </div>
-                }
-              </div>
-
-              <!-- Editorial Details Column -->
-              <div class="product-copy">
-                <span class="prod-badge">{{ prod.badge }}</span>
-                <h3 class="prod-title">{{ prod.title }}</h3>
-                <p class="prod-sub">{{ prod.subtitle }}</p>
-                <p class="prod-summary">{{ prod.summary }}</p>
-
-                @if (prod.voicePrompt) {
-                  <div class="voice-box">
-                    <div class="voice-head">
-                      <span class="voice-ico"><app-icon name="mic" [size]="16" /></span>
-                      <strong>{{ prod.highlightLabel }}</strong>
-                    </div>
-                    <p class="voice-quote">{{ prod.voicePrompt }}</p>
-                    <div class="voice-result">
-                      <app-icon name="check" [size]="14" />
-                      <span>{{ prod.voiceResultMeta }}</span>
-                    </div>
-                  </div>
-                }
-
-                <ul class="cap-grid">
-                  @for (cap of prod.capabilities; track $index) {
-                    <li>
-                      <app-icon name="check" [size]="14" class="cap-check" />
-                      <span>{{ cap }}</span>
-                    </li>
-                  }
-                </ul>
-
-                @if (prod.customerAppItems?.length) {
-                  <div class="sub-app-box">
-                    <strong>{{ prod.customerAppTitle }}</strong>
-                    <div class="sub-app-tags">
-                      @for (item of prod.customerAppItems; track $index) {
-                        <span>{{ item }}</span>
-                      }
-                    </div>
-                  </div>
-                }
-
-                <div class="prod-actions qs-mob-cta-grid">
-                  <button type="button" class="qs-btn qs-btn--primary" (click)="selected.emit(prod)">
-                    <span>{{ prod.ctaLabel }}</span>
-                    <app-icon name="arrow" [size]="16" class="dir-arrow" />
-                  </button>
-                  <a href="#contact" class="qs-btn qs-btn--outline" (click)="inquire.emit(prod.title)">
-                    {{ lang.t().products.inquireProduct }}
-                  </a>
-                </div>
-              </div>
-            </article>
+        <!-- Command Dock: 4-Product Interactive Switcher -->
+        <div
+          class="qs-prod-dock"
+          role="tablist"
+          [attr.aria-label]="lang.t().products.eyebrow"
+          appReveal
+          [revealDelay]="60"
+        >
+          @for (prod of products(); track prod.id; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="qs-prod-dock-btn"
+              [id]="'prod-tab-' + prod.id"
+              [class.is-active]="activeProduct().id === prod.id"
+              [attr.aria-selected]="activeProduct().id === prod.id"
+              [attr.aria-controls]="'prod-panel-' + prod.id"
+              (click)="selectProduct(prod.id)"
+              (keydown)="onDockKeydown($event, i)"
+            >
+              <span class="qs-prod-dock-ico">
+                <app-icon [name]="productIcon(prod.id)" [size]="18" />
+              </span>
+              <span class="qs-prod-dock-copy">
+                <small>{{ prod.badge }}</small>
+                <strong>{{ dockTitle(prod.id) }}</strong>
+              </span>
+              <span class="qs-prod-dock-idx ltr-text">0{{ i + 1 }}</span>
+            </button>
           }
         </div>
+
+        <!-- Interactive Master Showroom Stage -->
+        @if (activeProduct(); as prod) {
+          <article
+            class="qs-prod-stage"
+            role="tabpanel"
+            [id]="'prod-panel-' + prod.id"
+            [attr.aria-labelledby]="'prod-tab-' + prod.id"
+            appReveal
+            [revealDelay]="110"
+          >
+            <!-- ZONE A: Interactive Live Device Theater -->
+            <div class="qs-prod-theater">
+              <div class="qs-prod-theater-dots" aria-hidden="true"></div>
+              <div class="qs-prod-theater-glow" aria-hidden="true"></div>
+
+              <!-- Theater Top Chrome -->
+              <div class="qs-prod-theater-bar">
+                <div class="qs-prod-theater-status">
+                  <span class="qs-prod-live-badge">
+                    <i></i>
+                    {{ lang.t().products.livePreviewLabel }}
+                  </span>
+                  <span class="qs-prod-counter ltr-text">
+                    0{{ activeProductIndex() + 1 }} / 0{{ products().length }}
+                  </span>
+                </div>
+
+                <div class="qs-prod-theater-actions">
+                  @if (hasDualPlatform()) {
+                    <div class="qs-prod-platform-toggle" role="group">
+                      <button
+                        type="button"
+                        [class.is-active]="eduPlatform() === 'web'"
+                        (click)="setEduPlatform('web')"
+                      >
+                        <app-icon name="globe" [size]="13" />
+                        <span>{{ lang.t().products.webViewLabel }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        [class.is-active]="eduPlatform() === 'mobile'"
+                        (click)="setEduPlatform('mobile')"
+                      >
+                        <app-icon name="smartphone" [size]="13" />
+                        <span>{{ lang.t().products.mobileViewLabel }}</span>
+                      </button>
+                    </div>
+                  }
+
+                  <button
+                    type="button"
+                    class="qs-prod-expand-btn"
+                    (click)="selected.emit(prod)"
+                    [attr.aria-label]="lang.t().products.fullscreenLabel"
+                  >
+                    <app-icon name="sparkles" [size]="14" />
+                    <span>{{ lang.t().products.fullscreenLabel }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Device Viewport -->
+              <div class="qs-prod-viewport">
+                @if (activeScreen(); as screen) {
+                  @if (screen.kind === 'web') {
+                    <button
+                      type="button"
+                      class="qs-prod-web-wrap"
+                      (click)="selected.emit(prod)"
+                      [attr.aria-label]="screen.caption"
+                    >
+                      <div class="qs-win-frame qs-prod-win">
+                        <div class="qs-win-bar qs-prod-win-bar">
+                          <span class="qs-prod-win-dots"><i></i><i></i><i></i></span>
+                          <span class="qs-prod-win-caption">{{ screen.caption }}</span>
+                        </div>
+                        <img
+                          [src]="screen.src"
+                          [alt]="screen.alt"
+                          class="qs-prod-web-img"
+                          loading="lazy"
+                        />
+                      </div>
+                    </button>
+                  } @else if (prod.id === 'zimmah') {
+                    <div class="qs-prod-zimmah-combo">
+                      <button
+                        type="button"
+                        class="qs-phone-frame qs-prod-phone-hero"
+                        (click)="selected.emit(prod)"
+                        [attr.aria-label]="screen.caption"
+                      >
+                        <img [src]="screen.src" [alt]="screen.alt" loading="lazy" />
+                      </button>
+
+                      <!-- Playable Interactive Voice Entry Playground -->
+                      <div class="qs-voice-playground">
+                        <div class="qs-voice-top">
+                          <span class="qs-voice-tag">
+                            <app-icon name="mic" [size]="14" />
+                            <span>{{ prod.highlightLabel }}</span>
+                          </span>
+                          <span class="qs-voice-step ltr-text">
+                            0{{ voiceSampleIndex() + 1 }} / 0{{ lang.t().products.voiceSamples.length }}
+                          </span>
+                        </div>
+
+                        <div class="qs-voice-wave" [class.is-listening]="voiceListening()" aria-hidden="true">
+                          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                        </div>
+
+                        <p class="qs-voice-prompt">
+                          @if (voiceListening()) {
+                            {{ lang.t().products.voiceListening }}
+                          } @else {
+                            {{ currentVoiceSample().prompt }}
+                          }
+                        </p>
+
+                        <div class="qs-voice-ledger" [class.is-pulse]="voiceJustConverted()">
+                          <div class="qs-voice-ledger-head">
+                            <span class="qs-voice-ok"><app-icon name="check" [size]="12" /></span>
+                            <strong>{{ prod.voiceResultTitle }}</strong>
+                          </div>
+                          <div class="qs-voice-ledger-grid">
+                            <span>{{ currentVoiceSample().account }}</span>
+                            <strong class="ltr-text">{{ currentVoiceSample().amount }}</strong>
+                            <em>{{ currentVoiceSample().kind }}</em>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          class="qs-voice-trigger"
+                          [disabled]="voiceListening()"
+                          (click)="triggerVoiceDemo()"
+                        >
+                          <app-icon name="mic" [size]="15" />
+                          <span>
+                            {{ voicePlayed() ? lang.t().products.voiceNextBtn : lang.t().products.voiceTryBtn }}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  } @else if (prod.id === 'travel') {
+                    <div class="qs-prod-travel-combo">
+                      <button
+                        type="button"
+                        class="qs-phone-frame qs-prod-phone-hero"
+                        (click)="selected.emit(prod)"
+                        [attr.aria-label]="screen.caption"
+                      >
+                        <img [src]="screen.src" [alt]="screen.alt" loading="lazy" />
+                      </button>
+
+                      <!-- Interactive Customer Request Tracker Simulation -->
+                      <div class="qs-travel-sim">
+                        <span class="qs-travel-sim-kicker">{{ lang.t().products.travelTrackerTitle }}</span>
+                        <div class="qs-travel-steps">
+                          @for (step of lang.t().products.travelTrackerSteps; track $index; let idx = $index) {
+                            <button
+                              type="button"
+                              class="qs-travel-step"
+                              [class.is-done]="idx <= travelStep()"
+                              [class.is-current]="idx === travelStep()"
+                              (click)="travelStep.set(idx)"
+                            >
+                              <span class="qs-travel-step-dot">
+                                @if (idx <= travelStep()) {
+                                  <app-icon name="check" [size]="11" />
+                                } @else {
+                                  <b class="ltr-text">{{ idx + 1 }}</b>
+                                }
+                              </span>
+                              <span>{{ step }}</span>
+                            </button>
+                          }
+                        </div>
+                        <div class="qs-travel-progress" aria-hidden="true">
+                          <span [style.width.%]="((travelStep() + 1) / lang.t().products.travelTrackerSteps.length) * 100"></span>
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <!-- Education Mobile Showcase -->
+                    <div class="qs-prod-mobile-stage">
+                      <button
+                        type="button"
+                        class="qs-phone-frame qs-prod-phone-hero"
+                        (click)="selected.emit(prod)"
+                        [attr.aria-label]="screen.caption"
+                      >
+                        <img [src]="screen.src" [alt]="screen.alt" loading="lazy" />
+                      </button>
+                    </div>
+                  }
+                }
+              </div>
+
+              <!-- Live Clickable Screen Switcher Filmstrip -->
+              <div class="qs-prod-filmstrip">
+                <div class="qs-prod-screen-pills" role="group" [attr.aria-label]="prod.title">
+                  @for (img of visibleScreens(); track img.src; let idx = $index) {
+                    <button
+                      type="button"
+                      class="qs-prod-screen-pill"
+                      [class.is-active]="activeScreenIndex() === idx"
+                      (click)="activeScreenIndex.set(idx)"
+                    >
+                      <span class="qs-prod-pill-num ltr-text">0{{ idx + 1 }}</span>
+                      <span>{{ img.caption }}</span>
+                    </button>
+                  }
+                </div>
+
+                <div class="qs-prod-nav-arrows">
+                  <button
+                    type="button"
+                    class="qs-prod-arrow-btn"
+                    (click)="stepProduct(-1)"
+                    [attr.aria-label]="lang.t().services.prevLabel"
+                  >
+                    <app-icon name="arrow" [size]="15" class="qs-prod-prev-ico" />
+                  </button>
+                  <button
+                    type="button"
+                    class="qs-prod-arrow-btn"
+                    (click)="stepProduct(1)"
+                    [attr.aria-label]="lang.t().services.nextLabel"
+                  >
+                    <app-icon name="arrow" [size]="15" class="qs-prod-next-ico" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE B: Clean Product Narrative & Interactive Capabilities -->
+            <div class="qs-prod-details">
+              <div class="qs-prod-details-head">
+                <span class="qs-prod-sector-badge">{{ prod.badge }}</span>
+                <h3 class="qs-prod-title">{{ prod.title }}</h3>
+                <p class="qs-prod-sub">{{ prod.subtitle }}</p>
+                <p class="qs-prod-summary">{{ prod.summary }}</p>
+              </div>
+
+              @if (prod.customerAppItems?.length) {
+                <div class="qs-prod-cap-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    [class.is-active]="travelCapTab() === 'office'"
+                    [attr.aria-selected]="travelCapTab() === 'office'"
+                    (click)="travelCapTab.set('office')"
+                  >
+                    {{ lang.t().products.officeTabLabel }}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    [class.is-active]="travelCapTab() === 'customer'"
+                    [attr.aria-selected]="travelCapTab() === 'customer'"
+                    (click)="travelCapTab.set('customer')"
+                  >
+                    {{ lang.t().products.customerAppTabLabel }}
+                  </button>
+                </div>
+              } @else {
+                <span class="qs-prod-cap-label">{{ lang.t().products.capabilitiesHeading }}</span>
+              }
+
+              <ul class="qs-prod-caps">
+                @for (cap of activeCapabilities(); track $index) {
+                  <li>
+                    <span class="qs-prod-cap-ico"><app-icon name="check" [size]="13" /></span>
+                    <span>{{ cap }}</span>
+                  </li>
+                }
+              </ul>
+
+              <div class="qs-prod-cta-bar qs-mob-cta-grid">
+                <a
+                  href="#contact"
+                  class="qs-btn qs-btn--accent"
+                  (click)="inquire.emit(prod.title)"
+                >
+                  <span>{{ lang.t().products.inquireProduct }}</span>
+                  <app-icon name="arrow" [size]="16" class="qs-prod-dir-arrow" />
+                </a>
+                <button
+                  type="button"
+                  class="qs-btn qs-btn--outline"
+                  (click)="selected.emit(prod)"
+                >
+                  <span>{{ prod.ctaLabel }}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
       </div>
     </section>
   `,
-  styles: `
-    .products-stack { display: flex; flex-direction: column; gap: 2rem; }
-    .product-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      overflow: hidden;
-    }
-    .product-row--reverse .product-visual { order: 2; }
-    .product-visual { position: relative; background: var(--bg-surface); padding: clamp(1.4rem, 3vw, 2.3rem); display: flex; align-items: center; justify-content: center; min-height: 350px; overflow: hidden; }
-    .product-visual--dark { background: var(--bg-dark-band); }
-    .visual-dots { position: absolute; inset: 0; background-image: radial-gradient(var(--grid-dot) 1.3px, transparent 1.3px); background-size: 20px 20px; pointer-events: none; }
-    .product-visual--dark .visual-dots { background-image: radial-gradient(var(--grid-dot-dark) 1.3px, transparent 1.3px); }
-    .web-stack, .edu-combo { position: relative; z-index: 2; width: 100%; max-width: 490px; padding-bottom: 2.2rem; }
-    .win-frame--float { position: absolute; bottom: 0; inset-inline-end: -8px; width: 56%; border: 2px solid var(--brand-accent); }
-    .win-frame--edu { width: 86%; }
-    .phone-frame--edu { position: absolute; bottom: 0; inset-inline-end: 0; width: 146px; }
-    .phone-frame--edu img { height: 266px; }
-    .phones-pair { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: center; gap: 1.1rem; }
-    .phone-frame--stagger { margin-top: 1.5rem; }
-    .product-copy { padding: clamp(1.5rem, 3vw, 2.5rem); display: flex; flex-direction: column; justify-content: center; }
-    .prod-badge { display: inline-block; align-self: flex-start; font-size: var(--text-xs); font-weight: 700; color: var(--brand-accent); background: var(--brand-accent-soft); border: 1px solid var(--brand-accent-border); padding: .26rem .78rem; border-radius: var(--radius-pill); margin-bottom: .8rem; }
-    .prod-title { margin: 0 0 .35rem; font-size: var(--text-2xl); font-weight: 700; color: var(--text-primary); }
-    .prod-sub { margin: 0 0 .8rem; font-size: var(--text-sm); font-weight: 600; color: var(--brand-accent); }
-    .prod-summary { margin: 0 0 1.15rem; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.72; }
-    .voice-box { padding: .85rem 1rem; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--brand-accent-border); margin-bottom: 1.1rem; display: flex; flex-direction: column; gap: .42rem; }
-    .voice-head { display: flex; align-items: center; gap: .5rem; font-size: var(--text-xs); color: var(--brand-accent); }
-    .voice-ico { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
-    .voice-quote { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--text-primary); }
-    .voice-result { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--text-xs); color: var(--text-secondary); font-weight: 600; }
-    .cap-grid { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem .85rem; }
-    .cap-grid li { display: flex; align-items: flex-start; gap: .45rem; font-size: .84rem; color: var(--text-secondary); }
-    .cap-check { color: var(--brand-accent); margin-top: 3px; }
-    .sub-app-box { padding: .8rem .95rem; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border-subtle); margin-bottom: 1.2rem; }
-    .sub-app-box strong { display: block; font-size: var(--text-xs); color: var(--text-primary); margin-bottom: .45rem; }
-    .sub-app-tags { display: flex; flex-wrap: wrap; gap: .38rem; }
-    .sub-app-tags span { font-size: .76rem; font-weight: 600; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border-subtle); padding: .2rem .58rem; border-radius: var(--radius-pill); }
-    .prod-actions { display: flex; flex-wrap: wrap; gap: .72rem; margin-top: auto; }
-    :host-context(html[dir="rtl"]) .dir-arrow { transform: scaleX(-1); }
-    @media (max-width: 960px) { .product-row { grid-template-columns: 1fr; } .product-row--reverse .product-visual { order: 0; } }
-    @media (max-width: 600px) { .products-stack { gap: 1.25rem; } .product-visual { min-height: 0; padding: 1.15rem .95rem; } .web-stack, .edu-combo { padding-bottom: 1.4rem; } .phone-frame--edu { width: 112px; } .phone-frame--edu img { height: 196px; } .product-copy { padding: 1.15rem 1rem 1.25rem; } .prod-summary { font-size: .84rem; margin-bottom: .9rem; } .cap-grid { grid-template-columns: 1fr; gap: .38rem; margin-bottom: 1rem; } .qs-phone-frame { width: 136px; } .qs-phone-frame img { height: 238px; } }
-  `,
 })
-export class ProductsComponent {
+export class ProductsComponent implements OnDestroy {
   readonly lang = inject(LanguageService);
   readonly selected = output<ProductSpec>();
   readonly inquire = output<string>();
+
+  readonly activeProductId = signal<ProductSpec['id']>('healthcare');
+  readonly activeScreenIndex = signal(0);
+  readonly eduPlatform = signal<'web' | 'mobile'>('web');
+  readonly travelCapTab = signal<'office' | 'customer'>('office');
+  readonly travelStep = signal(1);
+
+  readonly voiceSampleIndex = signal(0);
+  readonly voiceListening = signal(false);
+  readonly voicePlayed = signal(false);
+  readonly voiceJustConverted = signal(false);
+
+  private voiceTimer: ReturnType<typeof setTimeout> | null = null;
+  private pulseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly products = computed(() => this.lang.t().products.items);
+
+  readonly activeProduct = computed(() => {
+    const id = this.activeProductId();
+    return this.products().find((p) => p.id === id) ?? this.products()[0];
+  });
+
+  readonly activeProductIndex = computed(() => {
+    const id = this.activeProduct().id;
+    return Math.max(
+      0,
+      this.products().findIndex((p) => p.id === id)
+    );
+  });
+
+  readonly hasDualPlatform = computed(() => {
+    const imgs = this.activeProduct().images;
+    return imgs.some((i) => i.kind === 'web') && imgs.some((i) => i.kind === 'mobile');
+  });
+
+  readonly visibleScreens = computed(() => {
+    const prod = this.activeProduct();
+    if (!this.hasDualPlatform()) return prod.images;
+    const mode = this.eduPlatform();
+    const filtered = prod.images.filter((i) => i.kind === mode);
+    return filtered.length ? filtered : prod.images;
+  });
+
+  readonly activeScreen = computed(() => {
+    const list = this.visibleScreens();
+    const idx = this.activeScreenIndex();
+    return list[idx] ?? list[0];
+  });
+
+  readonly activeCapabilities = computed(() => {
+    const prod = this.activeProduct();
+    if (prod.customerAppItems?.length && this.travelCapTab() === 'customer') {
+      return prod.customerAppItems;
+    }
+    return prod.capabilities;
+  });
+
+  readonly currentVoiceSample = computed(() => {
+    const samples = this.lang.t().products.voiceSamples;
+    return samples[this.voiceSampleIndex() % samples.length];
+  });
+
+  ngOnDestroy(): void {
+    this.clearVoiceTimers();
+  }
+
+  productIcon(id: ProductSpec['id']): string {
+    return PRODUCT_ICONS[id];
+  }
+
+  dockTitle(id: ProductSpec['id']): string {
+    const entry = PRODUCT_SHORT_TITLES[id];
+    return this.lang.isRtl() ? entry.ar : entry.en;
+  }
+
+  selectProduct(id: ProductSpec['id']): void {
+    this.activeProductId.set(id);
+    this.activeScreenIndex.set(0);
+    if (id === 'education') {
+      this.eduPlatform.set('web');
+    }
+    if (id === 'travel') {
+      this.travelCapTab.set('office');
+    }
+  }
+
+  setEduPlatform(mode: 'web' | 'mobile'): void {
+    this.eduPlatform.set(mode);
+    this.activeScreenIndex.set(0);
+  }
+
+  stepProduct(delta: 1 | -1): void {
+    const list = this.products();
+    const nextIdx = (this.activeProductIndex() + delta + list.length) % list.length;
+    this.selectProduct(list[nextIdx].id);
+  }
+
+  onDockKeydown(event: KeyboardEvent, index: number): void {
+    const list = this.products();
+    let nextIdx: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIdx = (index + 1) % list.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIdx = (index - 1 + list.length) % list.length;
+    }
+    if (nextIdx !== null) {
+      event.preventDefault();
+      this.selectProduct(list[nextIdx].id);
+    }
+  }
+
+  triggerVoiceDemo(): void {
+    if (this.voiceListening()) return;
+    this.clearVoiceTimers();
+    this.voiceListening.set(true);
+    this.voiceJustConverted.set(false);
+
+    this.voiceTimer = setTimeout(() => {
+      if (this.voicePlayed()) {
+        const count = this.lang.t().products.voiceSamples.length;
+        this.voiceSampleIndex.update((i) => (i + 1) % count);
+      }
+      this.voicePlayed.set(true);
+      this.voiceListening.set(false);
+      this.voiceJustConverted.set(true);
+
+      this.pulseTimer = setTimeout(() => {
+        this.voiceJustConverted.set(false);
+      }, 650);
+    }, 850);
+  }
+
+  private clearVoiceTimers(): void {
+    if (this.voiceTimer !== null) {
+      clearTimeout(this.voiceTimer);
+      this.voiceTimer = null;
+    }
+    if (this.pulseTimer !== null) {
+      clearTimeout(this.pulseTimer);
+      this.pulseTimer = null;
+    }
+  }
 }

@@ -115,6 +115,18 @@ export interface TranslationDictionary {
     capabilitiesHeading: string;
     closeModal: string;
     inquireProduct: string;
+    livePreviewLabel: string;
+    fullscreenLabel: string;
+    webViewLabel: string;
+    mobileViewLabel: string;
+    officeTabLabel: string;
+    customerAppTabLabel: string;
+    voiceTryBtn: string;
+    voiceListening: string;
+    voiceNextBtn: string;
+    voiceSamples: { prompt: string; account: string; amount: string; kind: string }[];
+    travelTrackerTitle: string;
+    travelTrackerSteps: string[];
     items: ProductSpec[];
   };
   portfolio: {
