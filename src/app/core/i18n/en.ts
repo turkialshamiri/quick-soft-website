@@ -434,7 +434,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
     resetButton: 'New Inquiry',
   },
   footer: {
-    directTitle: 'Direct Contact with Quick Soft',
+    directTitle: 'Follow & Connect With Us',
     startCta: 'Start Your Project',
     navHeading: 'Navigation',
     servicesHeading: 'Services',

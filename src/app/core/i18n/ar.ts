@@ -434,7 +434,7 @@ export const AR_TRANSLATIONS: TranslationDictionary = {
     resetButton: 'طلب جديد',
   },
   footer: {
-    directTitle: 'تواصل مباشر مع فريق كويك سوفت',
+    directTitle: 'تابعنا على منصات التواصل',
     startCta: 'ابدأ مشروعك الآن',
     navHeading: 'روابط سريعة',
     servicesHeading: 'خدماتنا',
