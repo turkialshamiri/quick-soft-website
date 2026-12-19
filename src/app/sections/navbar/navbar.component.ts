@@ -1,4 +1,14 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { LanguageService } from '../../core/services/language.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { ThemeId } from '../../core/i18n/translations.types';
@@ -17,6 +27,19 @@ const NAV_LINKS: readonly NavLink[] = [
   { id: 'contact', key: 'contact' },
 ] as const;
 
+// Mathematically smooth 4-phase traveling serpentine wave with 100% pinned endpoints (2,6) & (86,6):
+// Undulates gently in place without ever growing, shrinking, or flattening.
+const SERPENTINE_PATH =
+  'M 2 6 C 3.4 5.81, 7.6 4.86, 10.4 4.86 C 13.2 4.86, 16 5.44, 18.8 6 C 21.6 6.56, 24.4 8.24, 27.2 8.24 C 30 8.24, 32.8 6.81, 35.6 6 C 38.4 5.19, 41.2 3.4, 44 3.4 C 46.8 3.4, 49.6 5.19, 52.4 6 C 55.2 6.81, 58 8.24, 60.8 8.24 C 63.6 8.24, 66.4 6.56, 69.2 6 C 72 5.44, 74.8 4.86, 77.6 4.86 C 80.4 4.86, 84.6 5.81, 86 6';
+
+const SERPENTINE_ANIM_VALUES = [
+  SERPENTINE_PATH,
+  'M 2 6 C 3.4 6, 7.6 6.3, 10.4 6 C 13.2 5.7, 16 4.21, 18.8 4.21 C 21.6 4.21, 24.4 5.28, 27.2 6 C 30 6.72, 32.8 8.51, 35.6 8.51 C 38.4 8.51, 41.2 6.84, 44 6 C 46.8 5.16, 49.6 3.49, 52.4 3.49 C 55.2 3.49, 58 5.28, 60.8 6 C 63.6 6.72, 66.4 7.79, 69.2 7.79 C 72 7.79, 74.8 6.3, 77.6 6 C 80.4 5.7, 84.6 6, 86 6',
+  'M 2 6 C 3.4 6.19, 7.6 7.14, 10.4 7.14 C 13.2 7.14, 16 6.56, 18.8 6 C 21.6 5.44, 24.4 3.76, 27.2 3.76 C 30 3.76, 32.8 5.19, 35.6 6 C 38.4 6.81, 41.2 8.6, 44 8.6 C 46.8 8.6, 49.6 6.81, 52.4 6 C 55.2 5.19, 58 3.76, 60.8 3.76 C 63.6 3.76, 66.4 5.44, 69.2 6 C 72 6.56, 74.8 7.14, 77.6 7.14 C 80.4 7.14, 84.6 6.19, 86 6',
+  'M 2 6 C 3.4 6, 7.6 5.7, 10.4 6 C 13.2 6.3, 16 7.79, 18.8 7.79 C 21.6 7.79, 24.4 6.72, 27.2 6 C 30 5.28, 32.8 3.49, 35.6 3.49 C 38.4 3.49, 41.2 5.16, 44 6 C 46.8 6.84, 49.6 8.51, 52.4 8.51 C 55.2 8.51, 58 6.72, 60.8 6 C 63.6 5.28, 66.4 4.21, 69.2 4.21 C 72 4.21, 74.8 5.7, 77.6 6 C 80.4 6.3, 84.6 6, 86 6',
+  SERPENTINE_PATH,
+].join('; ');
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -24,7 +47,12 @@ const NAV_LINKS: readonly NavLink[] = [
   template: `
     <header class="nav-header" [class.nav-header--scrolled]="scrolled()">
       <div class="qs-container nav-inner">
-        <a href="#home" class="brand-link" (click)="closeAll()" aria-label="Quick Soft">
+        <a
+          href="#home"
+          class="brand-link"
+          (click)="navigateTo($event, 'home')"
+          aria-label="Quick Soft"
+        >
           <img
             [src]="theme.logoForSurface()"
             alt="Quick Soft | كويك سوفت"
@@ -34,16 +62,64 @@ const NAV_LINKS: readonly NavLink[] = [
           />
         </a>
 
-        <nav class="desktop-nav" aria-label="Primary">
+        <!-- Desktop Navigation with Gliding Serpentine Wave -->
+        <nav #desktopNav class="qs-desktop-nav" aria-label="Primary">
           @for (link of links; track link.id) {
             <a
               [href]="'#' + link.id"
-              class="nav-link"
+              class="qs-nav-link"
+              [attr.data-nav-id]="link.id"
               [class.is-active]="activeSection() === link.id"
+              [attr.aria-current]="activeSection() === link.id ? 'page' : null"
+              (click)="navigateTo($event, link.id)"
             >
-              {{ lang.t().nav[link.key] }}
+              <span>{{ lang.t().nav[link.key] }}</span>
+              <span class="qs-nav-hover-wave" aria-hidden="true">
+                <svg viewBox="0 0 88 12" fill="none" preserveAspectRatio="none">
+                  <path
+                    [attr.d]="wavePath"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    vector-effect="non-scaling-stroke"
+                  />
+                </svg>
+              </span>
             </a>
           }
+
+          <!-- Active Gliding Serpentine Line with Ultra-Gentle In-Place Undulation -->
+          <span
+            class="qs-nav-snake"
+            [class.is-ready]="snakeReady()"
+            [style.transform]="'translate3d(' + snakeLeft() + 'px, 0, 0)'"
+            [style.width.px]="snakeWidth()"
+            aria-hidden="true"
+          >
+            <svg
+              class="qs-nav-snake-svg"
+              viewBox="0 0 88 12"
+              fill="none"
+              preserveAspectRatio="none"
+            >
+              <path
+                [attr.d]="wavePath"
+                stroke="currentColor"
+                stroke-width="2.35"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              >
+                @if (!prefersReducedMotion) {
+                  <animate
+                    attributeName="d"
+                    [attr.values]="waveAnimValues"
+                    dur="3.4s"
+                    repeatCount="indefinite"
+                  />
+                }
+              </path>
+            </svg>
+          </span>
         </nav>
 
         <div class="nav-controls">
@@ -65,7 +141,11 @@ const NAV_LINKS: readonly NavLink[] = [
             </button>
 
             @if (themeOpen()) {
-              <div class="theme-dropdown" role="listbox" [attr.aria-label]="lang.t().nav.themeLabel">
+              <div
+                class="theme-dropdown qs-dropdown-anim"
+                role="listbox"
+                [attr.aria-label]="lang.t().nav.themeLabel"
+              >
                 @for (item of theme.themes; track item.id) {
                   <button
                     type="button"
@@ -114,17 +194,53 @@ const NAV_LINKS: readonly NavLink[] = [
         </div>
       </div>
 
+      <!-- Subtle Scroll Progress Bar -->
+      <div class="qs-nav-progress" aria-hidden="true">
+        <span
+          class="qs-nav-progress-bar"
+          [style.transform]="'scaleX(' + scrollProgress() + ')'"
+        ></span>
+      </div>
+
       @if (mobileOpen()) {
-        <nav class="mobile-drawer" aria-label="Mobile navigation">
+        <nav class="mobile-drawer qs-mobile-drawer-anim" aria-label="Mobile navigation">
           <div class="qs-container mobile-drawer-inner">
-            @for (link of links; track link.id) {
+            @for (link of links; track link.id; let i = $index) {
               <a
                 [href]="'#' + link.id"
-                class="mobile-link"
+                class="qs-mobile-link"
                 [class.is-active]="activeSection() === link.id"
-                (click)="closeAll()"
+                [style.animation-delay.ms]="i * 42"
+                (click)="navigateTo($event, link.id)"
               >
-                {{ lang.t().nav[link.key] }}
+                <span class="qs-mobile-link-body">
+                  <span>{{ lang.t().nav[link.key] }}</span>
+                  @if (activeSection() === link.id) {
+                    <span class="qs-mobile-snake" aria-hidden="true">
+                      <svg viewBox="0 0 88 12" fill="none" preserveAspectRatio="none">
+                        <path
+                          [attr.d]="wavePath"
+                          stroke="currentColor"
+                          stroke-width="2.35"
+                          stroke-linecap="round"
+                          vector-effect="non-scaling-stroke"
+                        >
+                          @if (!prefersReducedMotion) {
+                            <animate
+                              attributeName="d"
+                              [attr.values]="waveAnimValues"
+                              dur="3.4s"
+                              repeatCount="indefinite"
+                            />
+                          }
+                        </path>
+                      </svg>
+                    </span>
+                  }
+                </span>
+                @if (activeSection() === link.id) {
+                  <span class="qs-mobile-dot" aria-hidden="true"></span>
+                }
               </a>
             }
           </div>
@@ -157,24 +273,6 @@ const NAV_LINKS: readonly NavLink[] = [
     }
     .brand-link { display: inline-flex; align-items: center; flex-shrink: 0; }
     .brand-logo { height: 42px; width: auto; }
-    .desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .nav-link {
-      padding: 0.45rem 0.8rem;
-      border-radius: var(--radius-sm);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-    }
-    .nav-link:hover, .nav-link.is-active {
-      color: var(--text-primary);
-      background: var(--brand-accent-soft);
-    }
-    .nav-link.is-active { color: var(--brand-accent); }
     .nav-controls { display: flex; align-items: center; gap: 0.5rem; }
     .control-btn {
       display: inline-flex;
@@ -250,18 +348,7 @@ const NAV_LINKS: readonly NavLink[] = [
       padding-block: 0.75rem 1.25rem;
     }
     .mobile-drawer-inner { display: flex; flex-direction: column; gap: 0.35rem; }
-    .mobile-link {
-      padding: 0.7rem 0.85rem;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .mobile-link.is-active, .mobile-link:hover {
-      background: var(--brand-accent-soft);
-      color: var(--brand-accent);
-    }
     @media (max-width: 960px) {
-      .desktop-nav { display: none; }
       .mobile-toggle { display: inline-flex; }
       .brand-logo { height: 36px; }
     }
@@ -274,28 +361,69 @@ const NAV_LINKS: readonly NavLink[] = [
     }
   `,
 })
-export class NavbarComponent {
+export class NavbarComponent implements AfterViewInit, OnDestroy {
   readonly lang = inject(LanguageService);
   readonly theme = inject(ThemeService);
   readonly links = NAV_LINKS;
+  readonly wavePath = SERPENTINE_PATH;
+  readonly waveAnimValues = SERPENTINE_ANIM_VALUES;
+  readonly prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  private readonly desktopNavRef = viewChild<ElementRef<HTMLElement>>('desktopNav');
 
   readonly scrolled = signal(false);
+  readonly scrollProgress = signal(0);
   readonly activeSection = signal<string>('home');
   readonly themeOpen = signal(false);
   readonly mobileOpen = signal(false);
 
+  readonly snakeLeft = signal(0);
+  readonly snakeWidth = signal(0);
+  readonly snakeReady = signal(false);
+
+  private scrollRafId: number | null = null;
+  private unlockTimerId: ReturnType<typeof setTimeout> | null = null;
+  private isProgrammaticScroll = false;
+
+  constructor() {
+    effect(() => {
+      this.activeSection();
+      this.lang.lang();
+      this.scheduleSnakeMeasure();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.scheduleSnakeMeasure();
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(() => this.scheduleSnakeMeasure()).catch(() => undefined);
+    }
+    this.updateScrollMetrics();
+  }
+
+  ngOnDestroy(): void {
+    this.cancelProgrammaticScroll();
+  }
+
   @HostListener('window:scroll')
   onScroll(): void {
-    this.scrolled.set(window.scrollY > 12);
-    const offset = window.scrollY + 140;
-    for (let i = this.links.length - 1; i >= 0; i--) {
-      const id = this.links[i].id;
-      const el = document.getElementById(id);
-      if (el && el.offsetTop <= offset) {
-        this.activeSection.set(id);
-        break;
-      }
+    this.updateScrollMetrics();
+  }
+
+  @HostListener('window:wheel')
+  @HostListener('window:touchstart')
+  onUserScrollIntent(): void {
+    if (this.isProgrammaticScroll) {
+      this.cancelProgrammaticScroll();
     }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.scheduleSnakeMeasure();
   }
 
   @HostListener('document:click')
@@ -306,6 +434,74 @@ export class NavbarComponent {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closeAll();
+  }
+
+  navigateTo(event: Event, id: string): void {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    event.preventDefault();
+    this.closeAll();
+    this.cancelProgrammaticScroll();
+    this.activeSection.set(id);
+
+    const navHeight = this.getNavHeight();
+    const targetTop = Math.max(
+      0,
+      Math.round(target.getBoundingClientRect().top + window.scrollY - navHeight + 2)
+    );
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion || typeof requestAnimationFrame !== 'function') {
+      this.isProgrammaticScroll = true;
+      window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+      history.replaceState(null, '', `#${id}`);
+      this.unlockTimerId = setTimeout(() => {
+        this.isProgrammaticScroll = false;
+      }, 120);
+      return;
+    }
+
+    const startY = window.scrollY;
+    const distance = targetTop - startY;
+    if (Math.abs(distance) < 2) {
+      history.replaceState(null, '', `#${id}`);
+      return;
+    }
+
+    const duration = Math.min(720, Math.max(360, Math.abs(distance) * 0.32));
+    const startTime = performance.now();
+    this.isProgrammaticScroll = true;
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const nextY = startY + distance * easeInOutCubic(progress);
+
+      // Use 'instant' per frame so CSS `html { scroll-behavior: smooth }` never lags or conflicts
+      window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+
+      if (progress < 1) {
+        this.scrollRafId = requestAnimationFrame(step);
+      } else {
+        this.scrollRafId = null;
+        window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+        history.replaceState(null, '', `#${id}`);
+        this.unlockTimerId = setTimeout(() => {
+          this.isProgrammaticScroll = false;
+          this.unlockTimerId = null;
+        }, 160);
+      }
+    };
+
+    this.scrollRafId = requestAnimationFrame(step);
   }
 
   toggleThemeMenu(event: Event): void {
@@ -327,5 +523,76 @@ export class NavbarComponent {
   closeAll(): void {
     this.mobileOpen.set(false);
     this.themeOpen.set(false);
+  }
+
+  private cancelProgrammaticScroll(): void {
+    if (this.scrollRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.scrollRafId);
+      this.scrollRafId = null;
+    }
+    if (this.unlockTimerId !== null) {
+      clearTimeout(this.unlockTimerId);
+      this.unlockTimerId = null;
+    }
+    this.isProgrammaticScroll = false;
+  }
+
+  private getNavHeight(): number {
+    if (typeof getComputedStyle === 'undefined') return 76;
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 76;
+  }
+
+  private updateScrollMetrics(): void {
+    const scrollY = window.scrollY || 0;
+    this.scrolled.set(scrollY > 12);
+
+    const maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    this.scrollProgress.set(Math.min(1, Math.max(0, scrollY / maxScroll)));
+
+    // Never override activeSection while programmatically gliding to a clicked section
+    if (this.isProgrammaticScroll) {
+      return;
+    }
+
+    // Near page bottom, highlight Contact cleanly
+    if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+      this.activeSection.set(this.links[this.links.length - 1].id);
+      return;
+    }
+
+    const triggerY = this.getNavHeight() + 64;
+    for (let i = this.links.length - 1; i >= 0; i--) {
+      const id = this.links[i].id;
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= triggerY) {
+        this.activeSection.set(id);
+        break;
+      }
+    }
+  }
+
+  private scheduleSnakeMeasure(): void {
+    if (typeof requestAnimationFrame !== 'function') return;
+    requestAnimationFrame(() => {
+      const navEl = this.desktopNavRef()?.nativeElement;
+      if (!navEl) return;
+
+      const activeLink = navEl.querySelector<HTMLElement>(
+        `[data-nav-id="${this.activeSection()}"]`
+      );
+      if (!activeLink) return;
+
+      const navRect = navEl.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.width <= 0) return;
+
+      const inset = 10;
+      this.snakeLeft.set(Math.round((linkRect.left - navRect.left + inset) * 10) / 10);
+      this.snakeWidth.set(Math.max(24, Math.round((linkRect.width - inset * 2) * 10) / 10));
+      this.snakeReady.set(true);
+    });
   }
 }
