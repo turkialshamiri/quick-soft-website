@@ -16,7 +16,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   },
   nav: {
     home: 'Home',
-    about: 'About Us',
     services: 'Services',
     products: 'Products',
     work: 'Our Work',
@@ -28,9 +27,9 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   },
   hero: {
     eyebrow: 'Quick Soft — Build. Innovate. Grow.',
-    headline: 'Building Digital Solutions That Move Businesses Forward.',
+    headline: 'Empowering Your Ambitions with Technology.',
     subheadline:
-      'We design and engineer enterprise systems, mobile applications, and web platforms built for reliability, clarity, and real operational growth.',
+      'End-to-end software engineering, from enterprise systems to mobile apps and digital platforms.',
     primaryCta: 'Explore Our Solutions',
     secondaryCta: 'Contact Us',
     philosophyLabel: 'We turn ideas into intelligent digital solutions.',
@@ -40,37 +39,6 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
       { id: 'education', label: 'School Platform' },
       { id: 'zimmah', label: 'Zimmah App' },
       { id: 'travel', label: 'Travel System' },
-    ],
-  },
-  about: {
-    eyebrow: 'About Quick Soft',
-    title: 'Engineering software with clarity, precision, and lasting value.',
-    lead: 'Quick Soft is a software development company dedicated to helping organizations modernize their operations through thoughtfully engineered digital products.',
-    paragraphs: [
-      'We build enterprise software systems, mobile applications, and custom web platforms tailored to real operational workflows — bridging strong backend architecture with clean, intuitive interfaces.',
-      'Our approach centers on simplicity, maintainability, and technical discipline so every solution remains reliable, scalable, and ready to evolve alongside your business.',
-    ],
-    pillars: [
-      {
-        icon: 'layers',
-        title: 'Solid System Architecture',
-        text: 'Structured software foundations and database models designed for stability and long-term scalability.',
-      },
-      {
-        icon: 'sparkles',
-        title: 'Purposeful User Experience',
-        text: 'Clean, human-centered interfaces that simplify complex daily workflows across desktop and mobile.',
-      },
-      {
-        icon: 'shield',
-        title: 'Operational Reliability',
-        text: 'Consistent engineering quality focused on accuracy, clarity, and dependable day-to-day performance.',
-      },
-      {
-        icon: 'cpu',
-        title: 'Intelligent Automation',
-        text: 'Modern capabilities that reduce manual work and turn everyday operations into streamlined digital processes.',
-      },
     ],
   },
   services: {

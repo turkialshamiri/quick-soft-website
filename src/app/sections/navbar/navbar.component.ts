@@ -6,12 +6,11 @@ import { IconComponent } from '../../shared/components/icon.component';
 
 interface NavLink {
   id: string;
-  key: 'home' | 'about' | 'services' | 'products' | 'work' | 'contact';
+  key: 'home' | 'services' | 'products' | 'work' | 'contact';
 }
 
 const NAV_LINKS: readonly NavLink[] = [
   { id: 'home', key: 'home' },
-  { id: 'about', key: 'about' },
   { id: 'services', key: 'services' },
   { id: 'products', key: 'products' },
   { id: 'work', key: 'work' },

@@ -76,7 +76,6 @@ export interface TranslationDictionary {
   };
   nav: {
     home: string;
-    about: string;
     services: string;
     products: string;
     work: string;
@@ -95,13 +94,6 @@ export interface TranslationDictionary {
     philosophyLabel: string;
     stageLabel: string;
     stageTabs: { id: string; label: string }[];
-  };
-  about: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    paragraphs: string[];
-    pillars: { icon: string; title: string; text: string }[];
   };
   services: {
     eyebrow: string;

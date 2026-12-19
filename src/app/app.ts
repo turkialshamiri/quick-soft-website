@@ -4,7 +4,6 @@ import { ThemeService } from './core/services/theme.service';
 import { ProductSpec } from './core/i18n/translations.types';
 import { NavbarComponent } from './sections/navbar/navbar.component';
 import { HeroComponent } from './sections/hero/hero.component';
-import { AboutComponent } from './sections/about/about.component';
 import { ServicesComponent } from './sections/services/services.component';
 import { ProductsComponent } from './sections/products/products.component';
 import { PortfolioComponent } from './sections/portfolio/portfolio.component';
@@ -18,7 +17,6 @@ import { ProductModalComponent } from './shared/components/product-modal.compone
   imports: [
     NavbarComponent,
     HeroComponent,
-    AboutComponent,
     ServicesComponent,
     ProductsComponent,
     PortfolioComponent,

@@ -22,12 +22,12 @@ describe('Quick Soft Corporate Website', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('نبني حلولاً رقمية');
+    expect(compiled.querySelector('h1')?.textContent).toContain('نمنح طموحاتك قوة التكنولوجيا');
     expect(document.documentElement.dir).toBe('rtl');
 
     lang.setLang('en');
     fixture.detectChanges();
-    expect(compiled.querySelector('h1')?.textContent).toContain('Building Digital Solutions');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Empowering Your Ambitions');
     expect(document.documentElement.dir).toBe('ltr');
   });
 
