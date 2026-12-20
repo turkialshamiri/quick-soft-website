@@ -1461,49 +1461,48 @@ html[dir="rtl"] {
   }
 }
 
+/* Hidden on Desktop & Tablet; dedicated Mobile Smart Accordion Deck */
+.qs-srv-mob-deck {
+  display: none;
+}
+
 /* ==========================================================================
    MOBILE BREAKPOINT (<= 640px)
-   Snap-Scrolling Horizontal Service Dock + Focused Blueprint Stage Card
+   Native-App-Grade Smart Accordion Deck — Zero Chrome Clutter, Zero Cut-off
    ========================================================================== */
 @media (max-width: 640px) {
   .qs-srv-head {
-    margin-bottom: 1.15rem;
-    gap: 0.9rem;
+    margin-bottom: 0.95rem;
+    gap: 0.75rem;
   }
 
   .qs-srv-eyebrow {
-    font-size: 0.7rem;
-    padding: 0.28rem 0.74rem;
-    margin-bottom: 0.65rem;
+    font-size: 0.68rem;
+    padding: 0.24rem 0.7rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .qs-srv-title {
+    margin-bottom: 0.4rem;
   }
 
   .qs-srv-lead {
-    font-size: 0.86rem;
-    line-height: 1.62;
+    font-size: 0.82rem;
+    line-height: 1.56;
   }
 
+  /* Slim Single-Row Horizontal Filter Strip (saves ~76px vs 2x2 card) */
   .qs-srv-filters {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.34rem;
-    padding: 0.3rem;
-  }
-
-  .qs-srv-filter-btn {
-    justify-content: space-between;
-    padding: 0.44rem 0.62rem;
-    font-size: 0.72rem;
-  }
-
-  /* Horizontal Snap-Scroll Service Dock */
-  .qs-srv-rail {
-    display: flex;
-    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 0.5rem;
-    padding-bottom: 0.25rem;
+    gap: 0.4rem;
+    padding: 0 0 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 
@@ -1512,70 +1511,210 @@ html[dir="rtl"] {
     }
   }
 
-  .qs-srv-tab {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 196px;
-    max-width: 230px;
-    scroll-snap-align: start;
-    grid-template-columns: 32px minmax(0, 1fr);
-    padding: 0.56rem 0.72rem;
-    gap: 0.55rem;
+  .qs-srv-filter-btn {
+    flex-shrink: 0;
+    padding: 0.36rem 0.74rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    font-size: 0.72rem;
+    gap: 0.36rem;
+
+    em {
+      font-size: 0.64rem;
+      padding: 0.04rem 0.32rem;
+    }
+
+    &.is-active {
+      border-color: var(--brand-accent);
+      box-shadow: 0 4px 12px rgba(212, 136, 42, 0.24);
+    }
   }
 
-  .qs-srv-tab-num {
+  /* Hide Desktop/Tablet Dual-Pane Console on Mobile; Show Unified Accordion Deck */
+  .qs-srv-console {
     display: none;
   }
 
-  .qs-srv-tab-ico {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+  .qs-srv-mob-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .qs-srv-tab-text strong {
+  .qs-srv-mob-card {
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color 200ms ease, box-shadow 220ms ease;
+
+    &.is-open {
+      border-color: var(--brand-accent-border);
+      box-shadow: var(--shadow-md);
+
+      .qs-srv-mob-trigger {
+        background: var(--bg-dark-band);
+        color: #FFFFFF;
+      }
+
+      .qs-srv-mob-ico {
+        background: var(--brand-accent);
+        border-color: var(--brand-accent);
+        color: #FFFFFF;
+      }
+
+      .qs-srv-mob-heading strong {
+        color: #FFFFFF;
+      }
+
+      .qs-srv-mob-heading small {
+        color: #F4C98A;
+        opacity: 0.92;
+      }
+
+      .qs-srv-mob-chevron {
+        color: #F4C98A;
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .qs-srv-mob-trigger {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 0.68rem;
+    padding: 0.72rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: start;
+    transition: background-color 200ms ease;
+  }
+
+  .qs-srv-mob-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--brand-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .qs-srv-mob-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    min-width: 0;
+
+    strong {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.32;
+    }
+
+    small {
+      align-self: flex-start;
+      width: fit-content;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+  }
+
+  .qs-srv-mob-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: transform 240ms var(--ease-out), color 180ms ease;
+  }
+
+  .qs-srv-mob-body {
+    padding: 0.8rem 0.85rem 0.92rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.78rem;
+    animation: qsStageFade 240ms var(--ease-out);
+  }
+
+  .qs-srv-mob-desc {
+    margin: 0;
+    font-size: 0.81rem;
+    color: var(--text-secondary);
+    line-height: 1.62;
+  }
+
+  .qs-srv-mob-delivs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.48rem;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      line-height: 1.48;
+    }
+
+    .qs-srv-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+  }
+
+  .qs-srv-mob-cta {
+    width: 100%;
+    padding: 0.68rem 1rem;
     font-size: 0.82rem;
+    border-radius: 10px;
   }
 
-  .qs-srv-tab-text small {
-    font-size: 0.64rem;
-  }
-
-  /* Focused Mobile Stage */
-  .qs-srv-stage {
-    border-radius: var(--radius-lg);
-  }
-
-  .qs-srv-stage-bar {
-    padding: 0.68rem 0.85rem;
-  }
-
-  .qs-srv-tag-pill {
-    display: none;
-  }
-
-  .qs-srv-stage-body {
-    grid-template-columns: 1fr;
-    gap: 0.95rem;
-    padding: 0.9rem;
-  }
-
+  /* Crisp Compact Blueprint Visual Inside Open Mobile Card */
   .qs-bp-canvas {
     min-height: 0;
-    height: 176px;
-    padding: 0.75rem;
+    height: 152px;
+    padding: 0.62rem;
+    border-radius: 12px;
   }
 
   .qs-bp-tier {
-    padding: 0.44rem 0.65rem;
+    padding: 0.36rem 0.56rem;
+    gap: 0.45rem;
 
     strong {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     code {
-      font-size: 0.6rem;
+      font-size: 0.56rem;
+      padding: 0.1rem 0.36rem;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
+  }
+
+  .qs-bp-connector {
+    height: 11px;
   }
 
   .qs-bp-mobile {
@@ -1583,24 +1722,25 @@ html[dir="rtl"] {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
+    gap: 0.42rem;
   }
 
   .qs-bp-phone {
     order: 0;
-    width: 90px;
-    height: 146px;
-    padding: 7px;
+    width: 82px;
+    height: 128px;
+    padding: 6px;
+    border-radius: 16px;
   }
 
   .qs-bp-chip {
-    padding: 0.28rem 0.48rem;
-    font-size: 0.62rem;
+    padding: 0.24rem 0.44rem;
+    font-size: 0.6rem;
   }
 
   .qs-bp-browser-body {
     grid-template-columns: 1fr;
-    padding: 0.7rem;
+    padding: 0.62rem;
   }
 
   .qs-bp-web-preview {
@@ -1608,113 +1748,96 @@ html[dir="rtl"] {
   }
 
   .qs-bp-erp {
-    gap: 0.45rem 0.65rem;
+    gap: 0.38rem 0.55rem;
   }
 
   .qs-bp-erp-core {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
+
+    strong { font-size: 0.88rem; }
   }
 
   .qs-bp-erp-sat {
-    padding: 0.36rem 0.48rem;
-    font-size: 0.68rem;
+    padding: 0.32rem 0.44rem;
+    font-size: 0.66rem;
+  }
+
+  .qs-bp-design {
+    gap: 0.55rem;
+  }
+
+  .qs-bp-ds-card {
+    padding: 0.62rem;
+  }
+
+  .qs-bp-ds-type strong {
+    font-size: 1.2rem;
   }
 
   .qs-bp-flow {
-    gap: 0.25rem;
+    gap: 0.22rem;
   }
 
   .qs-bp-node {
-    padding: 0.55rem 0.4rem;
+    padding: 0.48rem 0.35rem;
 
-    strong { font-size: 0.7rem; }
-    small { font-size: 0.58rem; }
+    strong { font-size: 0.68rem; }
+    small { font-size: 0.56rem; }
   }
 
   .qs-bp-track {
-    width: 14px;
+    width: 12px;
   }
 
   .qs-bp-db {
-    gap: 0.42rem;
+    gap: 0.38rem;
   }
 
   .qs-bp-table-head,
   .qs-bp-table-row {
-    padding-inline: 0.46rem;
-    font-size: 0.6rem;
+    padding-inline: 0.42rem;
+    font-size: 0.58rem;
   }
 
   .qs-bp-step {
-    padding: 0.55rem 0.5rem;
+    padding: 0.46rem 0.45rem;
 
-    &--1 { min-height: 68px; }
-    &--2 { min-height: 92px; }
-    &--3 { min-height: 118px; }
+    &--1 { min-height: 60px; }
+    &--2 { min-height: 82px; }
+    &--3 { min-height: 106px; }
 
-    span:last-child { font-size: 0.68rem; }
+    span:last-child { font-size: 0.66rem; }
   }
 
-  .qs-srv-spec {
-    gap: 0.78rem;
-  }
-
-  .qs-srv-spec-ico {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-  }
-
-  .qs-srv-spec-title {
-    font-size: 1.04rem;
-  }
-
-  .qs-srv-spec-desc {
-    font-size: 0.83rem;
-    line-height: 1.62;
-  }
-
-  .qs-srv-deliv-box {
-    padding: 0.78rem 0.82rem;
-  }
-
-  .qs-srv-deliv-list li {
-    font-size: 0.79rem;
-  }
-
-  .qs-srv-stage-foot {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.7rem;
-    padding-top: 0.75rem;
-  }
-
-  .qs-srv-outcome {
-    font-size: 0.76rem;
-  }
-
-  .qs-srv-cta {
-    width: 100%;
-  }
-
+  /* Ultra-Compact 4-Column Horizontal Micro-Timeline at Bottom */
   .qs-srv-lifecycle {
-    margin-top: 1rem;
-    padding: 0.8rem;
-    gap: 0.72rem;
+    margin-top: 0.85rem;
+    padding: 0.65rem 0.55rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
+    border-radius: var(--radius-md);
+  }
+
+  .qs-srv-life-item {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.3rem;
   }
 
   .qs-srv-life-step {
-    width: 28px;
-    height: 28px;
-    font-size: 0.66rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    font-size: 0.62rem;
   }
 
   .qs-srv-life-copy strong {
-    font-size: 0.76rem;
+    font-size: 0.66rem;
+    line-height: 1.25;
   }
 
   .qs-srv-life-copy span {
-    font-size: 0.68rem;
+    display: none;
   }
 }

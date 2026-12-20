@@ -179,6 +179,63 @@ import { ServiceBlueprintComponent } from './service-blueprint.component';
           }
         </div>
 
+        <!-- Mobile-Native Smart Accordion Deck (<= 640px: Zero Clutter, Expand-in-Place) -->
+        <div class="qs-srv-mob-deck" appReveal [revealDelay]="60">
+          @for (srv of visibleServices(); track srv.id) {
+            @let isOpen = activeService().id === srv.id;
+            <article class="qs-srv-mob-card" [class.is-open]="isOpen">
+              <button
+                type="button"
+                class="qs-srv-mob-trigger"
+                [id]="'srv-mob-' + srv.id"
+                [attr.aria-expanded]="isOpen"
+                (click)="selectMobileService(srv.id)"
+              >
+                <span class="qs-srv-mob-ico">
+                  <app-icon [name]="srv.icon" [size]="17" />
+                </span>
+                <span class="qs-srv-mob-heading">
+                  <strong>{{ srv.title }}</strong>
+                  <small class="ltr-text">0{{ globalIndex(srv.id) + 1 }} · {{ srv.tag }}</small>
+                </span>
+                <span class="qs-srv-mob-chevron" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
+              </button>
+
+              @if (isOpen) {
+                <div class="qs-srv-mob-body">
+                  <app-service-blueprint [serviceId]="srv.id" [isRtl]="lang.isRtl()" />
+
+                  <p class="qs-srv-mob-desc">{{ srv.description }}</p>
+
+                  <ul class="qs-srv-mob-delivs">
+                    @for (item of srv.deliverables; track $index) {
+                      <li>
+                        <span class="qs-srv-check">
+                          <app-icon name="check" [size]="12" />
+                        </span>
+                        <span>{{ item }}</span>
+                      </li>
+                    }
+                  </ul>
+
+                  <a
+                    href="#contact"
+                    class="qs-btn qs-btn--accent qs-srv-mob-cta"
+                    (click)="inquire.emit(srv.title)"
+                  >
+                    <span>{{ lang.t().services.requestCta }}</span>
+                    <app-icon name="arrow" [size]="15" class="qs-srv-dir-arrow" />
+                  </a>
+                </div>
+              }
+            </article>
+          }
+        </div>
+
         <!-- Unified 4-Stage Digital Lifecycle Strip -->
         <div class="qs-srv-lifecycle" appReveal [revealDelay]="140">
           @for (stage of lang.t().services.lifecycle; track stage.step; let last = $last) {
@@ -250,6 +307,16 @@ export class ServicesComponent {
 
   selectService(id: string): void {
     this.selectedId.set(id);
+  }
+
+  selectMobileService(id: string): void {
+    this.selectedId.set(id);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`srv-mob-${id}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
   }
 
   stepService(delta: 1 | -1): void {
