@@ -317,41 +317,108 @@ html[dir='rtl'] .qs-hero-dir-arrow {
 }
 
 .qs-hero-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.25rem;
-  border-radius: 12px;
-  background: rgba(8, 20, 23, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 0;
+  padding: 0.26rem 0;
+  border-radius: 13px;
+  background: rgba(8, 20, 23, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   flex: 1;
+  overflow: hidden;
+}
+
+/* Sculpted Liquid-Morphing Copper Bay Fill (Conforms Exactly to Wave S-Curves) */
+.qs-hero-bay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[dir='rtl'] .qs-hero-bay-svg {
+  transform: scaleX(-1);
+}
+
+.qs-hero-bay-fill {
+  fill: url(#qsHeroBayGrad);
+  filter: drop-shadow(0 0 12px rgba(212, 136, 42, 0.34));
+}
+
+.qs-hero-bay-rim {
+  fill: none;
+  stroke: rgba(255, 234, 200, 0.28);
+  stroke-width: 1;
+}
+
+/* Continuous Luminous Wave Ribbon SVG Overlay (Bottom -> Up -> Top -> Down) */
+.qs-hero-ribbon-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+html[dir='rtl'] .qs-hero-ribbon-svg {
+  transform: scaleX(-1);
+}
+
+.qs-hero-ribbon-track {
+  fill: none;
+  stroke: rgba(244, 201, 138, 0.14);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qs-hero-ribbon-glow {
+  fill: none;
+  stroke: #D4882A;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.52;
+  filter: blur(3px);
+  transition: opacity 320ms ease;
+}
+
+.qs-hero-ribbon-core {
+  fill: none;
+  stroke: url(#qsHeroRibbonGrad);
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 320ms ease;
 }
 
 .qs-hero-tab {
   position: relative;
-  overflow: hidden;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.46rem 0.65rem;
+  padding: 0.48rem 0.65rem;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-on-dark-muted);
   font-size: 0.76rem;
   font-weight: 700;
-  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition: color 460ms ease, background-color 240ms ease;
 
   &:hover {
     color: #FFFFFF;
-    background: rgba(255, 255, 255, 0.06);
   }
 
   &.is-active {
-    background: linear-gradient(135deg, var(--brand-accent) 0%, #BE741C 100%);
     color: #FFFFFF;
-    box-shadow: 0 6px 18px rgba(212, 136, 42, 0.34);
   }
 }
 
@@ -359,35 +426,18 @@ html[dir='rtl'] .qs-hero-dir-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.85;
+  opacity: 0.78;
   flex-shrink: 0;
+  transition: opacity 420ms ease, transform 420ms ease;
 }
 
 .qs-hero-tab.is-active .qs-hero-tab-ico {
   opacity: 1;
+  transform: scale(1.06);
 }
 
 .qs-hero-tab-short {
   display: none;
-}
-
-.qs-hero-tab-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.65);
-  transform-origin: left center;
-  animation: qsHeroTabTimer 6s linear infinite;
-}
-
-html[dir='rtl'] .qs-hero-tab-progress {
-  transform-origin: right center;
-}
-
-.qs-hero-stage.is-paused .qs-hero-tab-progress {
-  animation-play-state: paused;
 }
 
 /* Inner Device Theater */
@@ -411,14 +461,6 @@ html[dir='rtl'] .qs-hero-tab-progress {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-}
-
-.qs-hero-meta-main {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  flex-wrap: wrap;
 }
 
 .qs-hero-badge {
@@ -452,8 +494,64 @@ html[dir='rtl'] .qs-hero-tab-progress {
   flex-shrink: 0;
 }
 
-.qs-hero-device-stage {
-  animation: qsHeroDeviceIn 360ms var(--ease-out);
+/* Smooth Cross-Dissolve Product Deck (Zero Hard Cuts or Flashes) */
+.qs-hero-deck {
+  display: grid;
+  width: 100%;
+  align-items: center;
+}
+
+.qs-hero-device-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(8px) scale(0.986);
+  filter: blur(2px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 680ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 720ms cubic-bezier(0.37, 0, 0.22, 1),
+    filter 560ms ease,
+    visibility 0s linear 680ms;
+
+  &.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+    pointer-events: auto;
+    visibility: visible;
+    transition:
+      opacity 680ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 720ms cubic-bezier(0.37, 0, 0.22, 1),
+      filter 560ms ease,
+      visibility 0s linear 0s;
+  }
+}
+
+.qs-hero-meta-main {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.qs-hero-meta-item {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 520ms ease, transform 560ms cubic-bezier(0.37, 0, 0.22, 1);
+
+  &.is-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
 }
 
 .qs-hero-win-bar {
@@ -709,15 +807,15 @@ html[dir='rtl'] .qs-hero-tab-progress {
   }
 
   .qs-hero-tabs {
-    padding: 0.2rem;
-    gap: 0.22rem;
-    border-radius: 10px;
+    padding: 0.2rem 0;
+    gap: 0;
+    border-radius: 11px;
   }
 
   .qs-hero-tab {
-    padding: 0.42rem 0.2rem;
+    padding: 0.48rem 0.16rem;
     font-size: 0.69rem;
-    gap: 0.25rem;
+    gap: 0.2rem;
     border-radius: 8px;
   }
 
@@ -742,11 +840,10 @@ html[dir='rtl'] .qs-hero-tab-progress {
     align-items: flex-start;
   }
 
-  .qs-hero-meta-main {
+  .qs-hero-meta-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.24rem;
-    flex: 1;
   }
 
   .qs-hero-badge {
@@ -811,9 +908,12 @@ html[dir='rtl'] .qs-hero-tab-progress {
   .qs-hero-crest,
   .qs-emblem-px,
   .qs-emblem-peak,
-  .qs-hero-stage,
-  .qs-hero-device-stage,
-  .qs-hero-tab-progress {
+  .qs-hero-stage {
     animation: none !important;
+  }
+
+  .qs-hero-device-slide,
+  .qs-hero-meta-item {
+    transition: none !important;
   }
 }
