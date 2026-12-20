@@ -18,6 +18,13 @@ const PRODUCT_SHORT_TITLES: Record<ProductSpec['id'], { ar: string; en: string }
   travel: { ar: 'السفريات والسياحة', en: 'Travel & Tourism' },
 };
 
+const PRODUCT_MOBILE_TABS: Record<ProductSpec['id'], { ar: string; en: string }> = {
+  healthcare: { ar: 'الطبي', en: 'Medical' },
+  education: { ar: 'المدارس', en: 'School' },
+  zimmah: { ar: 'ذمّة', en: 'Zimmah' },
+  travel: { ar: 'السفريات', en: 'Travel' },
+};
+
 @Component({
   selector: 'app-products',
   standalone: true,
@@ -363,6 +370,229 @@ const PRODUCT_SHORT_TITLES: Record<ProductSpec['id'], { ar: string; en: string }
             </div>
           </article>
         }
+        <!-- Mobile-Native App-Style Showroom (<= 640px: Zero Clutter, 4-Tab Segmented Bar) -->
+        @if (activeProduct(); as mProd) {
+          <div class="qs-prod-mob-shell">
+            <!-- Compact 4-Column Segmented Product Switcher (All 4 Visible at Once, Zero Cut-off) -->
+            <div class="qs-prod-mob-tabs" role="tablist" [attr.aria-label]="lang.t().products.eyebrow">
+              @for (item of products(); track item.id) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="qs-prod-mob-tab"
+                  [id]="'prod-mob-tab-' + item.id"
+                  [class.is-active]="mProd.id === item.id"
+                  [attr.aria-selected]="mProd.id === item.id"
+                  (click)="selectProduct(item.id)"
+                >
+                  <span class="qs-prod-mob-tab-ico">
+                    <app-icon [name]="productIcon(item.id)" [size]="16" />
+                  </span>
+                  <span>{{ mobileTabLabel(item.id) }}</span>
+                </button>
+              }
+            </div>
+
+            <!-- Single Clean Focal Mobile Product Card -->
+            <article class="qs-prod-mob-card">
+              <!-- Clean Media Theater -->
+              <div class="qs-prod-mob-media">
+                <div class="qs-prod-theater-dots" aria-hidden="true"></div>
+
+                <!-- Minimal Floating Controls: Platform Switch (Education only) + Expand Button -->
+                <div class="qs-prod-mob-bar">
+                  @if (hasDualPlatform()) {
+                    <div class="qs-prod-mob-plat" role="group">
+                      <button
+                        type="button"
+                        [class.is-active]="eduPlatform() === 'web'"
+                        (click)="setEduPlatform('web')"
+                      >
+                        {{ lang.isRtl() ? 'ويب' : 'Web' }}
+                      </button>
+                      <button
+                        type="button"
+                        [class.is-active]="eduPlatform() === 'mobile'"
+                        (click)="setEduPlatform('mobile')"
+                      >
+                        {{ lang.isRtl() ? 'جوال' : 'App' }}
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="qs-prod-mob-badge">{{ mProd.badge }}</span>
+                  }
+
+                  <button
+                    type="button"
+                    class="qs-prod-mob-zoom"
+                    (click)="selected.emit(mProd)"
+                    [attr.aria-label]="lang.t().products.fullscreenLabel"
+                  >
+                    <app-icon name="sparkles" [size]="13" />
+                    <span>{{ lang.isRtl() ? 'معاينة' : 'Gallery' }}</span>
+                  </button>
+                </div>
+
+                <!-- Active Screen Frame -->
+                @if (activeScreen(); as mScreen) {
+                  <div class="qs-prod-mob-stage">
+                    @if (mScreen.kind === 'web') {
+                      <button
+                        type="button"
+                        class="qs-prod-web-wrap"
+                        (click)="selected.emit(mProd)"
+                        [attr.aria-label]="mScreen.caption"
+                      >
+                        <div class="qs-win-frame">
+                          <div class="qs-win-bar qs-prod-win-bar">
+                            <span class="qs-prod-win-dots"><i></i><i></i><i></i></span>
+                            <span class="qs-prod-win-caption">{{ mScreen.caption }}</span>
+                          </div>
+                          <img [src]="mScreen.src" [alt]="mScreen.alt" class="qs-prod-mob-web-img" loading="lazy" />
+                        </div>
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="qs-phone-frame qs-prod-mob-phone"
+                        (click)="selected.emit(mProd)"
+                        [attr.aria-label]="mScreen.caption"
+                      >
+                        <img [src]="mScreen.src" [alt]="mScreen.alt" loading="lazy" />
+                      </button>
+                    }
+                  </div>
+
+                  <!-- Ultra-Slim Dot Pagination + Active Screen Caption -->
+                  <div class="qs-prod-mob-pager">
+                    <span class="qs-prod-mob-caption">{{ mScreen.caption }}</span>
+                    <div class="qs-prod-mob-dots" role="group">
+                      @for (img of visibleScreens(); track img.src; let idx = $index) {
+                        <button
+                          type="button"
+                          class="qs-prod-mob-dot"
+                          [class.is-active]="activeScreenIndex() === idx"
+                          [attr.aria-label]="img.caption"
+                          (click)="activeScreenIndex.set(idx)"
+                        ></button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <!-- Compact Interactive Micro-Widgets (Zimmah Voice / Travel Horizontal Tracker) -->
+                @if (mProd.id === 'zimmah') {
+                  <div class="qs-mob-voice-bar">
+                    <div class="qs-mob-voice-info">
+                      <span class="qs-mob-voice-quote">
+                        @if (voiceListening()) {
+                          {{ lang.t().products.voiceListening }}
+                        } @else {
+                          {{ currentVoiceSample().prompt }}
+                        }
+                      </span>
+                      <span class="qs-mob-voice-res" [class.is-pulse]="voiceJustConverted()">
+                        <app-icon name="check" [size]="11" />
+                        <span>{{ currentVoiceSample().account }} ·</span>
+                        <strong class="ltr-text">{{ currentVoiceSample().amount }}</strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="qs-mob-voice-btn"
+                      [disabled]="voiceListening()"
+                      (click)="triggerVoiceDemo()"
+                      [attr.aria-label]="lang.t().products.voiceTryBtn"
+                    >
+                      <app-icon name="mic" [size]="16" />
+                    </button>
+                  </div>
+                } @else if (mProd.id === 'travel') {
+                  <div class="qs-mob-travel-bar">
+                    <div class="qs-mob-travel-row">
+                      @for (step of lang.t().products.travelTrackerSteps; track $index; let idx = $index) {
+                        <button
+                          type="button"
+                          class="qs-mob-travel-pill"
+                          [class.is-done]="idx <= travelStep()"
+                          [class.is-current]="idx === travelStep()"
+                          (click)="travelStep.set(idx)"
+                        >
+                          <span class="qs-mob-t-num ltr-text">{{ idx + 1 }}</span>
+                          <span>{{ step }}</span>
+                        </button>
+                      }
+                    </div>
+                    <div class="qs-travel-progress" aria-hidden="true">
+                      <span [style.width.%]="((travelStep() + 1) / lang.t().products.travelTrackerSteps.length) * 100"></span>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Clean Product Info + Compact Expandable Capabilities -->
+              <div class="qs-prod-mob-body">
+                <h3 class="qs-prod-mob-title">{{ mProd.title }}</h3>
+                <p class="qs-prod-mob-summary">{{ mProd.summary }}</p>
+
+                @if (mProd.customerAppItems?.length) {
+                  <div class="qs-prod-cap-tabs qs-prod-mob-captabs" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      [class.is-active]="travelCapTab() === 'office'"
+                      (click)="travelCapTab.set('office'); mobileCapsExpanded.set(false)"
+                    >
+                      {{ lang.t().products.officeTabLabel }}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      [class.is-active]="travelCapTab() === 'customer'"
+                      (click)="travelCapTab.set('customer'); mobileCapsExpanded.set(false)"
+                    >
+                      {{ lang.t().products.customerAppTabLabel }}
+                    </button>
+                  </div>
+                }
+
+                <ul class="qs-prod-mob-caps">
+                  @for (cap of mobileVisibleCapabilities(); track $index) {
+                    <li>
+                      <span class="qs-prod-cap-ico"><app-icon name="check" [size]="11" /></span>
+                      <span>{{ cap }}</span>
+                    </li>
+                  }
+                </ul>
+
+                @if (activeCapabilities().length > 4) {
+                  <button
+                    type="button"
+                    class="qs-prod-mob-more"
+                    (click)="mobileCapsExpanded.update(v => !v)"
+                  >
+                    @if (mobileCapsExpanded()) {
+                      {{ lang.isRtl() ? 'عرض أقل' : 'Show less' }}
+                    } @else {
+                      {{ lang.isRtl() ? 'عرض كل الإمكانيات (+' + (activeCapabilities().length - 4) + ')' : 'Show all capabilities (+' + (activeCapabilities().length - 4) + ')' }}
+                    }
+                  </button>
+                }
+
+                <div class="qs-prod-mob-actions">
+                  <a
+                    href="#contact"
+                    class="qs-btn qs-btn--accent qs-prod-mob-primary"
+                    (click)="inquire.emit(mProd.title)"
+                  >
+                    <span>{{ lang.t().products.inquireProduct }}</span>
+                    <app-icon name="arrow" [size]="15" class="qs-prod-dir-arrow" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
       </div>
     </section>
   `,
@@ -377,6 +607,7 @@ export class ProductsComponent implements OnDestroy {
   readonly eduPlatform = signal<'web' | 'mobile'>('web');
   readonly travelCapTab = signal<'office' | 'customer'>('office');
   readonly travelStep = signal(1);
+  readonly mobileCapsExpanded = signal(false);
 
   readonly voiceSampleIndex = signal(0);
   readonly voiceListening = signal(false);
@@ -428,6 +659,11 @@ export class ProductsComponent implements OnDestroy {
     return prod.capabilities;
   });
 
+  readonly mobileVisibleCapabilities = computed(() => {
+    const all = this.activeCapabilities();
+    return this.mobileCapsExpanded() ? all : all.slice(0, 4);
+  });
+
   readonly currentVoiceSample = computed(() => {
     const samples = this.lang.t().products.voiceSamples;
     return samples[this.voiceSampleIndex() % samples.length];
@@ -446,9 +682,15 @@ export class ProductsComponent implements OnDestroy {
     return this.lang.isRtl() ? entry.ar : entry.en;
   }
 
+  mobileTabLabel(id: ProductSpec['id']): string {
+    const entry = PRODUCT_MOBILE_TABS[id];
+    return this.lang.isRtl() ? entry.ar : entry.en;
+  }
+
   selectProduct(id: ProductSpec['id']): void {
     this.activeProductId.set(id);
     this.activeScreenIndex.set(0);
+    this.mobileCapsExpanded.set(false);
     if (id === 'education') {
       this.eduPlatform.set('web');
     }

@@ -180,7 +180,7 @@ import { ServiceBlueprintComponent } from './service-blueprint.component';
         </div>
 
         <!-- Mobile-Native Smart Accordion Deck (<= 640px: Zero Clutter, Expand-in-Place) -->
-        <div class="qs-srv-mob-deck" appReveal [revealDelay]="60">
+        <div class="qs-srv-mob-deck">
           @for (srv of visibleServices(); track srv.id) {
             @let isOpen = activeService().id === srv.id;
             <article class="qs-srv-mob-card" [class.is-open]="isOpen">
