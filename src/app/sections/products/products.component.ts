@@ -433,34 +433,56 @@ const PRODUCT_MOBILE_TABS: Record<ProductSpec['id'], { ar: string; en: string }>
                   </button>
                 </div>
 
-                <!-- Active Screen Frame -->
+                <!-- Swipeable Screen Carousel (Touch + Pointer Live Drag) -->
                 @if (activeScreen(); as mScreen) {
-                  <div class="qs-prod-mob-stage">
-                    @if (mScreen.kind === 'web') {
-                      <button
-                        type="button"
-                        class="qs-prod-web-wrap"
-                        (click)="selected.emit(mProd)"
-                        [attr.aria-label]="mScreen.caption"
-                      >
-                        <div class="qs-win-frame">
-                          <div class="qs-win-bar qs-prod-win-bar">
-                            <span class="qs-prod-win-dots"><i></i><i></i><i></i></span>
-                            <span class="qs-prod-win-caption">{{ mScreen.caption }}</span>
-                          </div>
-                          <img [src]="mScreen.src" [alt]="mScreen.alt" class="qs-prod-mob-web-img" loading="lazy" />
+                  <div
+                    class="qs-prod-mob-stage"
+                    (pointerdown)="onMobSwipeStart($event)"
+                    (pointermove)="onMobSwipeMove($event)"
+                    (pointerup)="onMobSwipeEnd($event)"
+                    (pointercancel)="onMobSwipeCancel()"
+                  >
+                    <div
+                      class="qs-prod-mob-track"
+                      [class.is-dragging]="mobDragging()"
+                      [style.transform]="mobTrackTransform()"
+                    >
+                      @for (slide of visibleScreens(); track slide.src) {
+                        <div class="qs-prod-mob-slide">
+                          @if (slide.kind === 'web') {
+                            <button
+                              type="button"
+                              class="qs-prod-web-wrap"
+                              (click)="onMobScreenClick(mProd)"
+                              [attr.aria-label]="slide.caption"
+                            >
+                              <div class="qs-win-frame">
+                                <div class="qs-win-bar qs-prod-win-bar">
+                                  <span class="qs-prod-win-dots"><i></i><i></i><i></i></span>
+                                  <span class="qs-prod-win-caption">{{ slide.caption }}</span>
+                                </div>
+                                <img
+                                  [src]="slide.src"
+                                  [alt]="slide.alt"
+                                  class="qs-prod-mob-web-img"
+                                  loading="lazy"
+                                  draggable="false"
+                                />
+                              </div>
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              class="qs-phone-frame qs-prod-mob-phone"
+                              (click)="onMobScreenClick(mProd)"
+                              [attr.aria-label]="slide.caption"
+                            >
+                              <img [src]="slide.src" [alt]="slide.alt" loading="lazy" draggable="false" />
+                            </button>
+                          }
                         </div>
-                      </button>
-                    } @else {
-                      <button
-                        type="button"
-                        class="qs-phone-frame qs-prod-mob-phone"
-                        (click)="selected.emit(mProd)"
-                        [attr.aria-label]="mScreen.caption"
-                      >
-                        <img [src]="mScreen.src" [alt]="mScreen.alt" loading="lazy" />
-                      </button>
-                    }
+                      }
+                    </div>
                   </div>
 
                   <!-- Ultra-Slim Dot Pagination + Active Screen Caption -->
@@ -614,6 +636,17 @@ export class ProductsComponent implements OnDestroy {
   readonly voicePlayed = signal(false);
   readonly voiceJustConverted = signal(false);
 
+  // Mobile touch/pointer swipe state for fluid slide dragging
+  readonly mobDragX = signal(0);
+  readonly mobDragging = signal(false);
+  private swipePointerId: number | null = null;
+  private swipeStartX = 0;
+  private swipeStartY = 0;
+  private swipeStartTime = 0;
+  private swipeLockedAxis: 'x' | 'y' | null = null;
+  private suppressMobClick = false;
+  private suppressClickTimer: ReturnType<typeof setTimeout> | null = null;
+
   private voiceTimer: ReturnType<typeof setTimeout> | null = null;
   private pulseTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -669,8 +702,19 @@ export class ProductsComponent implements OnDestroy {
     return samples[this.voiceSampleIndex() % samples.length];
   });
 
+  readonly mobTrackTransform = computed(() => {
+    const idx = this.activeScreenIndex();
+    const offsetPct = this.lang.isRtl() ? idx * 100 : -idx * 100;
+    const dragPx = this.mobDragX();
+    return `translate3d(calc(${offsetPct}% + ${dragPx}px), 0, 0)`;
+  });
+
   ngOnDestroy(): void {
     this.clearVoiceTimers();
+    if (this.suppressClickTimer !== null) {
+      clearTimeout(this.suppressClickTimer);
+      this.suppressClickTimer = null;
+    }
   }
 
   productIcon(id: ProductSpec['id']): string {
@@ -688,6 +732,7 @@ export class ProductsComponent implements OnDestroy {
   }
 
   selectProduct(id: ProductSpec['id']): void {
+    this.onMobSwipeCancel();
     this.activeProductId.set(id);
     this.activeScreenIndex.set(0);
     this.mobileCapsExpanded.set(false);
@@ -700,8 +745,110 @@ export class ProductsComponent implements OnDestroy {
   }
 
   setEduPlatform(mode: 'web' | 'mobile'): void {
+    this.onMobSwipeCancel();
     this.eduPlatform.set(mode);
     this.activeScreenIndex.set(0);
+  }
+
+  stepScreen(delta: 1 | -1): void {
+    const count = this.visibleScreens().length;
+    if (count <= 1) return;
+    this.activeScreenIndex.update((i) => (i + delta + count) % count);
+  }
+
+  onMobSwipeStart(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (this.visibleScreens().length <= 1) return;
+
+    this.swipePointerId = event.pointerId;
+    this.swipeStartX = event.clientX;
+    this.swipeStartY = event.clientY;
+    this.swipeStartTime = Date.now();
+    this.swipeLockedAxis = null;
+    this.mobDragX.set(0);
+    this.mobDragging.set(false);
+  }
+
+  onMobSwipeMove(event: PointerEvent): void {
+    if (this.swipePointerId !== event.pointerId) return;
+
+    const rawDx = event.clientX - this.swipeStartX;
+    const rawDy = event.clientY - this.swipeStartY;
+
+    if (this.swipeLockedAxis === null) {
+      if (Math.abs(rawDx) < 7 && Math.abs(rawDy) < 7) return;
+      if (Math.abs(rawDx) > Math.abs(rawDy) * 1.1) {
+        this.swipeLockedAxis = 'x';
+        this.mobDragging.set(true);
+        try {
+          (event.currentTarget as HTMLElement | null)?.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore if capture is not available on this pointer type.
+        }
+      } else {
+        this.swipeLockedAxis = 'y';
+        this.swipePointerId = null;
+        return;
+      }
+    }
+
+    if (this.swipeLockedAxis !== 'x') return;
+
+    const count = this.visibleScreens().length;
+    const idx = this.activeScreenIndex();
+    const isRtl = this.lang.isRtl();
+    const movingNext = isRtl ? rawDx > 0 : rawDx < 0;
+    const atBoundary = (movingNext && idx === count - 1) || (!movingNext && idx === 0);
+
+    this.mobDragX.set(atBoundary ? rawDx * 0.36 : rawDx);
+  }
+
+  onMobSwipeEnd(event: PointerEvent): void {
+    if (this.swipePointerId !== event.pointerId) return;
+
+    const wasHorizontal = this.swipeLockedAxis === 'x';
+    const rawDx = event.clientX - this.swipeStartX;
+    const elapsed = Math.max(1, Date.now() - this.swipeStartTime);
+    const velocity = Math.abs(rawDx) / elapsed;
+
+    this.swipePointerId = null;
+    this.swipeLockedAxis = null;
+    this.mobDragging.set(false);
+    this.mobDragX.set(0);
+
+    if (!wasHorizontal) return;
+
+    // Prevent the trailing click from opening the full-screen modal after a swipe
+    if (Math.abs(rawDx) > 10) {
+      this.suppressMobClick = true;
+      if (this.suppressClickTimer !== null) clearTimeout(this.suppressClickTimer);
+      this.suppressClickTimer = setTimeout(() => {
+        this.suppressMobClick = false;
+        this.suppressClickTimer = null;
+      }, 120);
+    }
+
+    const shouldStep = Math.abs(rawDx) >= 38 || (Math.abs(rawDx) >= 20 && velocity >= 0.3);
+    if (shouldStep) {
+      const isRtl = this.lang.isRtl();
+      const delta: 1 | -1 = isRtl ? (rawDx > 0 ? 1 : -1) : rawDx < 0 ? 1 : -1;
+      this.stepScreen(delta);
+    }
+  }
+
+  onMobSwipeCancel(): void {
+    this.swipePointerId = null;
+    this.swipeLockedAxis = null;
+    this.mobDragging.set(false);
+    this.mobDragX.set(0);
+  }
+
+  onMobScreenClick(prod: ProductSpec): void {
+    if (this.suppressMobClick) {
+      this.suppressMobClick = false;
+      return;
+    }
+    this.selected.emit(prod);
   }
 
   stepProduct(delta: 1 | -1): void {

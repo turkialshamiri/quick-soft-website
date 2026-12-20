@@ -30,10 +30,16 @@ import { IconComponent } from './icon.component';
           <div class="modal-body">
             <!-- Gallery -->
             <div class="gallery-col">
-              <div class="main-shot" [class.main-shot--mobile]="prod.images[selectedIndex()].kind === 'mobile'">
+              <div
+                class="main-shot"
+                [class.main-shot--mobile]="prod.images[selectedIndex()].kind === 'mobile'"
+                (pointerdown)="onSwipeStart($event)"
+                (pointerup)="onSwipeEnd($event, prod.images.length)"
+              >
                 <img
                   [src]="prod.images[selectedIndex()].src"
                   [alt]="prod.images[selectedIndex()].alt"
+                  draggable="false"
                 />
               </div>
               <p class="shot-caption">{{ prod.images[selectedIndex()].caption }}</p>
@@ -161,8 +167,10 @@ import { IconComponent } from './icon.component';
       align-items: center;
       justify-content: center;
       padding: 0.5rem;
+      touch-action: pan-y;
+      user-select: none;
     }
-    .main-shot img { width: 100%; max-height: 380px; object-fit: contain; border-radius: var(--radius-sm); }
+    .main-shot img { width: 100%; max-height: 380px; object-fit: contain; border-radius: var(--radius-sm); -webkit-user-drag: none; }
     .main-shot--mobile img { max-height: 410px; width: auto; }
     .shot-caption {
       margin: 0.6rem 0 0.75rem;
@@ -215,6 +223,8 @@ export class ProductModalComponent {
   readonly inquire = output<string>();
 
   readonly selectedIndex = signal(0);
+  private swipeStartX: number | null = null;
+  private swipeStartY = 0;
 
   constructor() {
     effect(() => {
@@ -222,6 +232,28 @@ export class ProductModalComponent {
         this.selectedIndex.set(0);
       }
     });
+  }
+
+  onSwipeStart(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    this.swipeStartX = event.clientX;
+    this.swipeStartY = event.clientY;
+  }
+
+  onSwipeEnd(event: PointerEvent, total: number): void {
+    if (this.swipeStartX === null || total <= 1) {
+      this.swipeStartX = null;
+      return;
+    }
+    const dx = event.clientX - this.swipeStartX;
+    const dy = event.clientY - this.swipeStartY;
+    this.swipeStartX = null;
+
+    if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      const isRtl = this.lang.isRtl();
+      const delta = isRtl ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1;
+      this.selectedIndex.update((i) => (i + delta + total) % total);
+    }
   }
 
   @HostListener('document:keydown.escape')
