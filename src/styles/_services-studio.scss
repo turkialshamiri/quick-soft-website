@@ -1548,7 +1548,7 @@ html[dir="rtl"] {
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
-    transition: border-color 200ms ease, box-shadow 220ms ease;
+    transition: border-color 360ms ease, box-shadow 420ms ease;
 
     &.is-open {
       border-color: var(--brand-accent-border);
@@ -1592,7 +1592,7 @@ html[dir="rtl"] {
     background: transparent;
     color: var(--text-primary);
     text-align: start;
-    transition: background-color 200ms ease;
+    transition: background-color 420ms ease, color 360ms ease;
   }
 
   .qs-srv-mob-ico {
@@ -1605,7 +1605,7 @@ html[dir="rtl"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 180ms ease, color 180ms ease;
+    transition: background-color 380ms ease, border-color 380ms ease, color 340ms ease;
   }
 
   .qs-srv-mob-heading {
@@ -1619,6 +1619,7 @@ html[dir="rtl"] {
       font-weight: 700;
       color: var(--text-primary);
       line-height: 1.32;
+      transition: color 360ms ease;
     }
 
     small {
@@ -1628,6 +1629,7 @@ html[dir="rtl"] {
       font-weight: 600;
       color: var(--text-muted);
       letter-spacing: 0.02em;
+      transition: color 360ms ease;
     }
   }
 
@@ -1636,7 +1638,23 @@ html[dir="rtl"] {
     align-items: center;
     justify-content: center;
     color: var(--text-muted);
-    transition: transform 240ms var(--ease-out), color 180ms ease;
+    transition: transform 480ms cubic-bezier(0.4, 0, 0.2, 1), color 360ms ease;
+  }
+
+  /* Calm, Unhurried Downward Accordion Drawer (Ease-In-Out Silk Glide) */
+  .qs-srv-mob-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows 520ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 420ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .qs-srv-mob-collapse-inner {
+    overflow: hidden;
+    min-height: 0;
   }
 
   .qs-srv-mob-body {
@@ -1644,7 +1662,31 @@ html[dir="rtl"] {
     display: flex;
     flex-direction: column;
     gap: 0.78rem;
-    animation: qsStageFade 240ms var(--ease-out);
+    transform: translateY(-8px);
+    transition: transform 520ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .qs-srv-mob-card.is-open {
+    .qs-srv-mob-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+      transition:
+        grid-template-rows 560ms cubic-bezier(0.37, 0, 0.22, 1),
+        opacity 440ms ease 90ms;
+    }
+
+    .qs-srv-mob-body {
+      transform: translateY(0);
+      transition: transform 560ms cubic-bezier(0.37, 0, 0.22, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qs-srv-mob-collapse,
+    .qs-srv-mob-body {
+      transition: none;
+    }
   }
 
   .qs-srv-mob-desc {

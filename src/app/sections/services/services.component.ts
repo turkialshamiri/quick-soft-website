@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnDestroy, output, signal, viewChild } from '@angular/core';
 import { LanguageService } from '../../core/services/language.service';
 import { ServiceCategory } from '../../core/i18n/translations.types';
 import { RevealDirective } from '../../core/directives/reveal.directive';
@@ -179,16 +179,17 @@ import { ServiceBlueprintComponent } from './service-blueprint.component';
           }
         </div>
 
-        <!-- Mobile-Native Smart Accordion Deck (<= 640px: Zero Clutter, Expand-in-Place) -->
+        <!-- Mobile-Native Smart Accordion Deck (<= 640px: Smooth Downward Unfold + Scroll-Anchor Lock) -->
         <div class="qs-srv-mob-deck">
           @for (srv of visibleServices(); track srv.id) {
-            @let isOpen = activeService().id === srv.id;
+            @let isOpen = mobileOpenId() === srv.id;
             <article class="qs-srv-mob-card" [class.is-open]="isOpen">
               <button
                 type="button"
                 class="qs-srv-mob-trigger"
                 [id]="'srv-mob-' + srv.id"
                 [attr.aria-expanded]="isOpen"
+                [attr.aria-controls]="'srv-mob-panel-' + srv.id"
                 (click)="selectMobileService(srv.id)"
               >
                 <span class="qs-srv-mob-ico">
@@ -205,33 +206,40 @@ import { ServiceBlueprintComponent } from './service-blueprint.component';
                 </span>
               </button>
 
-              @if (isOpen) {
-                <div class="qs-srv-mob-body">
-                  <app-service-blueprint [serviceId]="srv.id" [isRtl]="lang.isRtl()" />
+              <div
+                class="qs-srv-mob-collapse"
+                [id]="'srv-mob-panel-' + srv.id"
+                [attr.aria-hidden]="!isOpen"
+                [attr.inert]="!isOpen ? '' : null"
+              >
+                <div class="qs-srv-mob-collapse-inner">
+                  <div class="qs-srv-mob-body">
+                    <app-service-blueprint [serviceId]="srv.id" [isRtl]="lang.isRtl()" />
 
-                  <p class="qs-srv-mob-desc">{{ srv.description }}</p>
+                    <p class="qs-srv-mob-desc">{{ srv.description }}</p>
 
-                  <ul class="qs-srv-mob-delivs">
-                    @for (item of srv.deliverables; track $index) {
-                      <li>
-                        <span class="qs-srv-check">
-                          <app-icon name="check" [size]="12" />
-                        </span>
-                        <span>{{ item }}</span>
-                      </li>
-                    }
-                  </ul>
+                    <ul class="qs-srv-mob-delivs">
+                      @for (item of srv.deliverables; track $index) {
+                        <li>
+                          <span class="qs-srv-check">
+                            <app-icon name="check" [size]="12" />
+                          </span>
+                          <span>{{ item }}</span>
+                        </li>
+                      }
+                    </ul>
 
-                  <a
-                    href="#contact"
-                    class="qs-btn qs-btn--accent qs-srv-mob-cta"
-                    (click)="inquire.emit(srv.title)"
-                  >
-                    <span>{{ lang.t().services.requestCta }}</span>
-                    <app-icon name="arrow" [size]="15" class="qs-srv-dir-arrow" />
-                  </a>
+                    <a
+                      href="#contact"
+                      class="qs-btn qs-btn--accent qs-srv-mob-cta"
+                      (click)="inquire.emit(srv.title)"
+                    >
+                      <span>{{ lang.t().services.requestCta }}</span>
+                      <app-icon name="arrow" [size]="15" class="qs-srv-dir-arrow" />
+                    </a>
+                  </div>
                 </div>
-              }
+              </div>
             </article>
           }
         </div>
@@ -255,14 +263,17 @@ import { ServiceBlueprintComponent } from './service-blueprint.component';
     </section>
   `,
 })
-export class ServicesComponent {
+export class ServicesComponent implements OnDestroy {
   readonly lang = inject(LanguageService);
   readonly inquire = output<string>();
 
   private readonly railRef = viewChild<ElementRef<HTMLElement>>('railEl');
+  private anchorRafId: number | null = null;
+  private cancelAnchorListeners: (() => void) | null = null;
 
   readonly activeCategory = signal<ServiceCategory>('all');
   readonly selectedId = signal<string>('custom-software');
+  readonly mobileOpenId = signal<string | null>('custom-software');
 
   readonly allServices = computed(() => this.lang.t().services.items);
 
@@ -297,25 +308,92 @@ export class ServicesComponent {
     return cat === 'all' ? items.length : items.filter((i) => i.category === cat).length;
   }
 
+  ngOnDestroy(): void {
+    this.stopScrollAnchor();
+  }
+
   setCategory(cat: ServiceCategory): void {
+    this.stopScrollAnchor();
     this.activeCategory.set(cat);
     const list = this.visibleServices();
     if (!list.some((s) => s.id === this.selectedId()) && list.length > 0) {
       this.selectedId.set(list[0].id);
+      this.mobileOpenId.set(list[0].id);
+    } else if (this.mobileOpenId() && !list.some((s) => s.id === this.mobileOpenId()) && list.length > 0) {
+      this.mobileOpenId.set(list[0].id);
     }
   }
 
   selectService(id: string): void {
     this.selectedId.set(id);
+    this.mobileOpenId.set(id);
   }
 
   selectMobileService(id: string): void {
+    this.stopScrollAnchor();
+
+    // Tapping the already-open card smoothly folds it closed in place
+    if (this.mobileOpenId() === id) {
+      this.mobileOpenId.set(null);
+      return;
+    }
+
+    const triggerEl = typeof document !== 'undefined' ? document.getElementById(`srv-mob-${id}`) : null;
+    const beforeTop = triggerEl ? triggerEl.getBoundingClientRect().top : null;
+
     this.selectedId.set(id);
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`srv-mob-${id}`);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
+    this.mobileOpenId.set(id);
+
+    // Keep the tapped header calm and anchored right where the user tapped
+    // while the previous card gracefully folds closed over 520ms (ease-in-out).
+    if (triggerEl && beforeTop !== null && typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const minSafeTop = 76; // Sticky navbar (62px) + 14px breathing room
+      // Stay right where tapped unless tapped very low on screen (> 48% viewport height)
+      const targetTop = Math.max(minSafeTop, Math.min(beforeTop, window.innerHeight * 0.48));
+      const startTop = Math.max(minSafeTop, beforeTop);
+      const durationMs = reduced ? 0 : 600;
+      const startTime = performance.now();
+
+      const onUserScrollIntent = () => this.stopScrollAnchor();
+      window.addEventListener('touchstart', onUserScrollIntent, { passive: true, once: true });
+      window.addEventListener('wheel', onUserScrollIntent, { passive: true, once: true });
+      this.cancelAnchorListeners = () => {
+        window.removeEventListener('touchstart', onUserScrollIntent);
+        window.removeEventListener('wheel', onUserScrollIntent);
+      };
+
+      const step = (now: number) => {
+        const progress = durationMs === 0 ? 1 : Math.min(1, (now - startTime) / durationMs);
+        // Smooth ease-in-out sine matching the calm CSS accordion curve
+        const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress);
+        const desiredTop = startTop + (targetTop - startTop) * eased;
+        const currentTop = triggerEl.getBoundingClientRect().top;
+        const delta = currentTop - desiredTop;
+
+        if (Math.abs(delta) > 0.5) {
+          window.scrollBy({ top: delta, behavior: 'instant' as ScrollBehavior });
+        }
+
+        if (progress < 1) {
+          this.anchorRafId = requestAnimationFrame(step);
+        } else {
+          this.stopScrollAnchor();
+        }
+      };
+
+      this.anchorRafId = requestAnimationFrame(step);
+    }
+  }
+
+  private stopScrollAnchor(): void {
+    if (this.anchorRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.anchorRafId);
+      this.anchorRafId = null;
+    }
+    if (this.cancelAnchorListeners) {
+      this.cancelAnchorListeners();
+      this.cancelAnchorListeners = null;
     }
   }
 
