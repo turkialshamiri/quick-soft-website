@@ -77,9 +77,9 @@ import { IconComponent } from '../../shared/components/icon.component';
     :host-context(html[dir="rtl"]) .dir-arrow { transform: scaleX(-1); }
     @media (max-width: 640px) {
       .cta-section { padding-block: 1.5rem; }
-      .cta-card { padding: 1.65rem 1.25rem; gap: 1.15rem; border-radius: var(--radius-lg); }
-      .cta-content h2 { font-size: 1.42rem; }
-      .cta-content p { font-size: 0.88rem; }
+      .cta-card { padding: 1.5rem 1.15rem; gap: 1rem; border-radius: var(--radius-lg); }
+      .cta-content h2 { font-size: var(--text-3xl); }
+      .cta-content p { font-size: 0.84rem; }
       .cta-action, .cta-action .qs-btn { width: 100%; }
     }
   `,
